@@ -178,6 +178,9 @@ function openGirl(g){
     var c2=E('div','card');c2.appendChild(E('h2',null,'الواجبات'));
     if(!d.subs.length)c2.appendChild(E('p','muted','لم تُسلّم واجبات بعد.'));else{var t=H('<table><tr><th>الواجب</th><th>الدرجة</th><th>المحاولات</th></tr></table>');d.subs.forEach(function(x){t.appendChild(TR('<tr><td>'+esc(x.title)+'</td><td>'+ar(x.score)+' / '+ar(x.total)+'</td><td>'+ar(x.tries)+'</td></tr>'));});c2.appendChild(t);}
     body.appendChild(c2);
+    var GN={'tuhfa-tahwila':'تحويلة القضبان','tuhfa-ghunna':'عربات الغنة','tuhfa-ishara':'إشارة الميم','tuhfa-haqaib':'فرز الحقائب','tuhfa-rabt':'ربط العربات','tuhfa-addad':'عداد المد','tuhfa-tadhkira':'تذكرة المد اللازم','tuhfa-rihla':'الرحلة الكبرى'};var c6=E('div','card');c6.appendChild(E('h2',null,'الألعاب'));var gs=d.games||[];
+    if(!gs.length)c6.appendChild(E('p','muted','لم تلعب بعد.'));else{var t6=H('<table><tr><th>اللعبة</th><th>أفضل نتيجة</th><th>مرات اللعب</th></tr></table>');gs.forEach(function(x){t6.appendChild(TR('<tr><td>'+esc(GN[x.game]||x.game)+'</td><td>'+ar(x.best)+'</td><td>'+ar(x.plays)+'</td></tr>'));});c6.appendChild(t6);}
+    body.appendChild(c6);
     var c3=E('div','card');c3.appendChild(E('h2',null,'آخر أخطائها'));
     if(!d.wrong.length)c3.appendChild(E('p','muted','لا أخطاء مسجّلة.'));else{var l=E('div','lst');d.wrong.forEach(function(x){l.appendChild(H('<div class="wq">'+esc(x.question)+' <small class="muted">· '+(SN[x.station]||'واجب')+'</small></div>'));});c3.appendChild(l);}
     body.appendChild(c3);

@@ -1,0 +1,126 @@
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#1B3558"><title>تذكرة المد اللازم · قطار التحفة</title>
+<link rel="icon" href="../icon-192.png"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Reem+Kufi:wght@500;700&family=IBM+Plex+Sans+Arabic:wght@400;600&family=Amiri:wght@400;700&display=swap">
+<style>
+:root{--bg:#F3EDE0;--sf:#FBF8F1;--ink:#1B2740;--mut:#6A675F;--line:#D8CCB2;--gold:#A9843A;--gold2:#E8C873;--navy:#1B3558;--navy2:#0E1F36;
+--ok:#2E6A4E;--bad:#9A4A2C;--c1:#2f6fa8;--c2:#2e8b63;--c3:#7a55c4;--c4:#c9782a;--fd:'Reem Kufi',system-ui,sans-serif;--fb:'IBM Plex Sans Arabic',system-ui,sans-serif;--fq:'Amiri',serif}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--fb);line-height:1.8;-webkit-tap-highlight-color:transparent;
+background-image:radial-gradient(rgba(169,132,58,.10) 1px,transparent 1px);background-size:18px 18px}
+button{font:inherit;cursor:pointer;-webkit-user-select:none;user-select:none;color:inherit}
+.top{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:10px;padding:10px 16px;background:rgba(251,248,241,.94);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.top b{font:700 1rem var(--fd);margin-inline-end:auto}
+.back{border:1px solid var(--line);border-radius:999px;padding:4px 13px;text-decoration:none;color:var(--ink);font-size:.84rem;background:var(--sf)}
+.wrap{max-width:760px;margin:auto;padding:16px 14px 80px}
+.cab{position:relative;border-radius:26px;overflow:hidden;color:#F3EDE0;padding:18px;
+background:radial-gradient(130% 100% at 85% 0%,#2a4b78 0%,#1B3558 45%,#0E1F36 100%);box-shadow:0 22px 44px rgba(14,31,54,.3)}
+.cab:after{content:'';position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(90deg,transparent 0 46px,rgba(232,200,115,.05) 46px 47px)}
+.cab>*{position:relative;z-index:1}
+.eyb{font-size:.78rem;color:var(--gold2);font-weight:600}
+h1{font:700 clamp(1.5rem,5.5vw,2.2rem) var(--fd);margin:.1rem 0 .3rem;color:#fff}
+.lead{color:#c9d3e2;margin:0 0 .8rem}
+.how{display:grid;gap:8px;margin:12px 0 16px}
+.how div{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);border-radius:14px;padding:9px 12px;font-size:.88rem;color:#dfe6f0}
+.how b{color:var(--gold2);font-family:var(--fd)}
+.cta{border:0;border-radius:14px;padding:12px 28px;background:linear-gradient(180deg,#f0d27e,#d9b55a);color:#2a1f05;font:700 1.05rem var(--fd);box-shadow:0 8px 20px rgba(217,181,90,.35)}
+.cta:active{transform:translateY(1px)}
+.sub{display:inline-block;margin-inline-start:10px;font-size:.84rem;color:#c9d3e2}
+.hud{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.rail{display:flex;gap:4px;flex:1;min-width:120px}
+.rail i{flex:1;height:6px;border-radius:9px;background:rgba(255,255,255,.16);transition:.3s}
+.rail i.on{background:var(--gold2)}.rail i.cur{background:#fff}
+.chips{display:flex;gap:6px}
+.chip{border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.08);border-radius:999px;padding:2px 11px;font-size:.8rem;white-space:nowrap}
+.chip b{font-family:var(--fd);color:#fff}
+.chip.hot{border-color:rgba(232,200,115,.6);background:rgba(232,200,115,.18);color:var(--gold2)}
+.q{font:700 .95rem var(--fd);margin:10px 2px 6px;color:#fff}
+.q small{display:block;font:400 .8rem var(--fb);color:#aebbd0}
+.word{font-family:var(--fq);font-size:clamp(1.9rem,8vw,2.6rem);line-height:1.6;text-align:center;color:#fff;margin:4px 0}
+.word mark{background:none;color:var(--gold2);border-bottom:2px dashed rgba(232,200,115,.6)}
+.opts{display:grid;grid-template-columns:repeat(2,1fr);gap:9px;margin-top:10px}
+.opt{border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.07);border-radius:14px;padding:12px 8px;font:600 .98rem var(--fd);color:#fff;transition:.2s}
+.opt:active{transform:scale(.98)}
+.opt.ok{background:#e4f2ea;color:var(--ok);border-color:#a8d4bb}
+.opt.no{background:#f6e3dc;color:var(--bad);border-color:#e3b5a4;animation:sh .35s}
+.opt:disabled{cursor:default}
+@keyframes sh{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+.fb{margin-top:10px;min-height:22px;border-radius:13px;padding:9px 12px;font-size:.9rem;background:rgba(255,255,255,.07);color:#dfe6f0;border:1px solid rgba(255,255,255,.1)}
+.fb.good{background:#e4f2ea;color:var(--ok);border-color:#a8d4bb}.fb.bad{background:#f6e3dc;color:var(--bad);border-color:#e3b5a4}
+.nx{border:0;border-radius:13px;padding:10px 22px;margin-top:10px;background:#fff;color:var(--navy);font:700 .95rem var(--fd)}
+.pop{position:absolute;font:700 1.1rem var(--fd);color:var(--gold2);pointer-events:none;animation:up 1s forwards;z-index:5}
+@keyframes up{to{transform:translateY(-46px);opacity:0}}
+.scene{border-radius:18px;background:linear-gradient(180deg,#22416b,#152c4d);border:1px solid rgba(255,255,255,.1);overflow:hidden;margin:6px 0 4px;position:relative}
+.scene svg{display:block;width:100%;height:auto}
+.end{text-align:center;padding:10px 0}
+.big{font:700 3rem var(--fd);color:var(--gold2);line-height:1.2}
+.end p{color:#dfe6f0}
+.row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:12px}
+.ghost{border:1px solid rgba(255,255,255,.3);background:transparent;color:#fff;border-radius:13px;padding:10px 20px;font:700 .95rem var(--fd);text-decoration:none}
+.lock{text-align:center;padding:40px 16px}
+.lock a{color:var(--navy);font-weight:700}
+.note{font-size:.82rem;color:var(--mut);text-align:center;margin-top:14px}
+
+.ticket{position:relative;margin:6px auto;max-width:360px;border-radius:16px;background:#FBF8F1;color:#1B3558;padding:12px 16px;border:2px dashed #A9843A;transition:.4s}
+.ticket .word{color:#1B3558;margin:0}.ticket .word mark{color:#A9843A}
+.slots{display:flex;gap:8px;justify-content:center}
+.slots span{flex:1;text-align:center;border:1px solid #D8CCB2;border-radius:10px;padding:4px;font:600 .85rem var(--fd);color:#6A675F}
+.slots .stamp{border:2px solid #2E6A4E;color:#2E6A4E;transform:rotate(-4deg);font-size:1rem}
+.slots .stamp.miss{border-color:#9A4A2C;color:#9A4A2C}
+.ticket.punched{box-shadow:0 0 0 4px #E8C873}
+.ticket.punched:after{content:'';position:absolute;top:50%;left:-10px;width:20px;height:20px;margin-top:-10px;border-radius:50%;background:#1B3558}
+</style></head><body><div class="top"><b>تذكرة المد اللازم</b><a class="back" href="./">محطة الألعاب</a></div>
+<div class="wrap"><div class="cab" id="cab"></div><p class="note">نتيجتك تصل للمعلمة تلقائيًا</p></div>
+<script>
+var URL_='https://irhzjasfkotqlctstgyw.supabase.co',KEY_='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImlyaHpqYXNma290cWxjdHN0Z3l3Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTUyOTExNDksImV4cCI6MjExMDg2NzE0OX0.pK694weHk2VM_Lvg5axzMYllQOGcBh2F9OKMhq4_ogw';
+var AR='٠١٢٣٤٥٦٧٨٩';function ar(n){return String(n).replace(/\d/g,function(d){return AR[d];});}
+function ls(k,v){try{if(v===undefined)return localStorage.getItem(k);if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,v);}catch(e){return null;}}
+function $(s){return document.querySelector(s);}
+function E(t,c,h){var e=document.createElement(t);if(c)e.className=c;if(h!=null)e.innerHTML=h;return e;}
+function shuffle(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t;}return a;}
+function pick(a,n){return shuffle(a).slice(0,n);}
+var TOK=ls('qitar-token');
+var S={score:0,streak:0,best:0,right:0,n:0,i:0};
+function gain(ok,el){if(ok){S.streak++;S.right++;var g=10+Math.min(S.streak-1,5)*2;S.score+=g;if(el)popAt(el,'+'+ar(g));}else S.streak=0;hud();return ok;}
+function popAt(el,t){var r=el.getBoundingClientRect(),c=$('#cab').getBoundingClientRect();var p=E('div','pop',t);p.style.left=(r.left-c.left+r.width/2-14)+'px';p.style.top=(r.top-c.top)+'px';$('#cab').appendChild(p);setTimeout(function(){p.remove();},1000);}
+function hud(){var h=$('#hud');if(!h)return;var r='';for(var k=0;k<S.n;k++)r+='<i class="'+(k<S.i?'on':k===S.i?'cur':'')+'"></i>';
+ h.innerHTML='<div class="rail">'+r+'</div><div class="chips"><span class="chip">النقاط <b>'+ar(S.score)+'</b></span><span class="chip'+(S.streak>=3?' hot':'')+'">متتالية <b>'+ar(S.streak)+'</b></span></div>';}
+function report(){if(!TOK)return;try{fetch(URL_+'/rest/v1/rpc/tf_save_game',{method:'POST',headers:{apikey:KEY_,Authorization:'Bearer '+KEY_,'Content-Type':'application/json'},body:JSON.stringify({p_token:TOK,p_game:GAME.id,p_score:S.score,p_max:Math.max(1,S.max||S.n*10)})}).catch(function(){});}catch(e){}}
+function intro(){var b=+(ls('qitar-game-'+GAME.id)||0);var c=$('#cab');
+ c.innerHTML='<div class="eyb">'+GAME.station+'</div><h1>'+GAME.title+'</h1><p class="lead">'+GAME.lead+'</p>'+(GAME.scene?'<div class="scene">'+GAME.scene+'</div>':'')+'<div class="how">'+GAME.how.map(function(x){return '<div>'+x+'</div>';}).join('')+'</div><button class="cta" id="go">انطلقي</button>'+(b?'<span class="sub">أفضل نتيجة: '+ar(b)+'</span>':'');
+ $('#go').onclick=start;}
+function start(){S={score:0,streak:0,right:0,n:0,i:0,max:0};$('#cab').innerHTML='<div class="hud" id="hud"></div><div id="stage"></div>';GAME.start();}
+function finish(extra){var c=$('#cab'),b=+(ls('qitar-game-'+GAME.id)||0),nb=S.score>b;if(nb)ls('qitar-game-'+GAME.id,String(S.score));report();
+ var tot=S.total||S.n,p=tot?Math.round(S.right*100/tot):0;
+ var msg=p>=90?'رحلة موفَّقة، وصل القطار بسلام 🌸':p>=70?'أحسنتِ، قريبة من الإتقان 🌿':'جرِّبي مرة ثانية، كل رحلة تقوِّيكِ ♥';
+ c.innerHTML='<div class="end"><div class="eyb">انتهت الرحلة</div><div class="big">'+ar(S.score)+'</div><p>نقطة'+(nb&&b?' · رقم جديد!':'')+'</p><p>إجابات صحيحة: '+ar(S.right)+' من '+ar(tot)+'</p><p>'+msg+'</p>'+(extra||'')+'<div class="row"><button class="cta" id="again">رحلة جديدة</button><a class="ghost" href="./">محطة الألعاب</a></div></div>';
+ $('#again').onclick=start;}
+function choice(stage,item,opts,onDone,cols){
+ var o=E('div','opts');if(cols)o.style.gridTemplateColumns='repeat('+cols+',1fr)';var fb=E('div','fb','');var done=false;
+ opts.forEach(function(op){var b=E('button','opt',op.l);b.type='button';b.onclick=function(){if(done)return;done=true;var ok=op.v===item.a;
+  b.classList.add(ok?'ok':'no');if(!ok)[].forEach.call(o.children,function(x,k){if(opts[k].v===item.a)x.classList.add('ok');});
+  [].forEach.call(o.children,function(x){x.disabled=true;});gain(ok,b);fb.className='fb '+(ok?'good':'bad');fb.innerHTML=(ok?'صحيح! ':'الصواب: <b>'+label(opts,item.a)+'</b>. ')+(item.why||'');
+  if(onDone)onDone(ok,b);var nx=E('button','nx',S.i+1>=S.n?'النتيجة':'التالي ‹');nx.onclick=function(){S.i++;hud();GAME.next();};stage.appendChild(nx);nx.scrollIntoView({behavior:'smooth',block:'nearest'});};o.appendChild(b);});
+ stage.appendChild(o);stage.appendChild(fb);return o;}
+function label(opts,v){for(var k=0;k<opts.length;k++)if(opts[k].v===v)return opts[k].l;return v;}
+function boot(){if(!TOK){document.querySelector('.wrap').innerHTML='<div class="lock"><h2 style="font-family:var(--fd)">سجِّلي دخولك أولًا</h2><p>الألعاب لطالبات قطار التحفة فقط.</p><a href="../index.html">الذهاب لتسجيل الدخول ‹</a></div>';return;}intro();}
+
+var SCENE0="<svg viewBox=\"0 0 360 90\" aria-hidden=\"true\"><g stroke=\"rgba(232,200,115,.5)\" stroke-width=\"2\"><line x1=\"0\" y1=\"78\" x2=\"360\" y2=\"78\"/></g><g fill=\"rgba(232,200,115,.25)\"><rect x=\"4\" y=\"80\" width=\"12\" height=\"4\" rx=\"1\"/><rect x=\"26\" y=\"80\" width=\"12\" height=\"4\" rx=\"1\"/><rect x=\"48\" y=\"80\" width=\"12\" height=\"4\" rx=\"1\"/><rect x=\"70\" y=\"80\" width=\"12\" height=\"4\" rx=\"1\"/><rect x=\"92\" y=\"80\" width=\"12\" height=\"4\" rx=\"1\"/><rect x=\"114\" y=\"80\" width=\"12\" height=\"4\" rx=\"1\"/><rect x=\"136\" y=\"80\" width=\"12\" height=\"4\" rx=\"1\"/><rect x=\"158\" y=\"80\" width=\"12\" height=\"4\" rx=\"1\"/><rect x=\"180\" y=\"80\" width=\"12\" height=\"4\" rx=\"1\"/><rect x=\"202\" y=\"80\" width=\"12\" height=\"4\" rx=\"1\"/><rect x=\"224\" y=\"80\" width=\"12\" height=\"4\" rx=\"1\"/><rect x=\"246\" y=\"80\" width=\"12\" height=\"4\" rx=\"1\"/><rect x=\"268\" y=\"80\" width=\"12\" height=\"4\" rx=\"1\"/><rect x=\"290\" y=\"80\" width=\"12\" height=\"4\" rx=\"1\"/><rect x=\"312\" y=\"80\" width=\"12\" height=\"4\" rx=\"1\"/><rect x=\"334\" y=\"80\" width=\"12\" height=\"4\" rx=\"1\"/><rect x=\"356\" y=\"80\" width=\"12\" height=\"4\" rx=\"1\"/></g>\n<g transform=\"translate(30,22)\"><rect x=\"0\" y=\"12\" width=\"78\" height=\"36\" rx=\"8\" fill=\"#E8C873\"/><rect x=\"52\" y=\"0\" width=\"26\" height=\"22\" rx=\"4\" fill=\"#d9b55a\"/><rect x=\"8\" y=\"20\" width=\"18\" height=\"14\" rx=\"3\" fill=\"#1B3558\"/><rect x=\"30\" y=\"20\" width=\"18\" height=\"14\" rx=\"3\" fill=\"#1B3558\"/><rect x=\"-10\" y=\"34\" width=\"12\" height=\"12\" rx=\"3\" fill=\"#d9b55a\"/>\n<circle cx=\"18\" cy=\"52\" r=\"8\" fill=\"#0E1F36\" stroke=\"#E8C873\" stroke-width=\"2\"/><circle cx=\"58\" cy=\"52\" r=\"8\" fill=\"#0E1F36\" stroke=\"#E8C873\" stroke-width=\"2\"/></g>\n<g transform=\"translate(120,34)\"><rect width=\"70\" height=\"34\" rx=\"7\" fill=\"rgba(255,255,255,0.14)\" stroke=\"rgba(232,200,115,.5)\"/><circle cx=\"16\" cy=\"40\" r=\"6\" fill=\"#0E1F36\" stroke=\"#E8C873\" stroke-width=\"2\"/><circle cx=\"54\" cy=\"40\" r=\"6\" fill=\"#0E1F36\" stroke=\"#E8C873\" stroke-width=\"2\"/><line x1=\"-8\" y1=\"26\" x2=\"0\" y2=\"26\" stroke=\"#E8C873\" stroke-width=\"3\"/></g><g transform=\"translate(198,34)\"><rect width=\"70\" height=\"34\" rx=\"7\" fill=\"rgba(255,255,255,0.19)\" stroke=\"rgba(232,200,115,.5)\"/><circle cx=\"16\" cy=\"40\" r=\"6\" fill=\"#0E1F36\" stroke=\"#E8C873\" stroke-width=\"2\"/><circle cx=\"54\" cy=\"40\" r=\"6\" fill=\"#0E1F36\" stroke=\"#E8C873\" stroke-width=\"2\"/><line x1=\"-8\" y1=\"26\" x2=\"0\" y2=\"26\" stroke=\"#E8C873\" stroke-width=\"3\"/></g><g transform=\"translate(276,34)\"><rect width=\"70\" height=\"34\" rx=\"7\" fill=\"rgba(255,255,255,0.24000000000000002)\" stroke=\"rgba(232,200,115,.5)\"/><circle cx=\"16\" cy=\"40\" r=\"6\" fill=\"#0E1F36\" stroke=\"#E8C873\" stroke-width=\"2\"/><circle cx=\"54\" cy=\"40\" r=\"6\" fill=\"#0E1F36\" stroke=\"#E8C873\" stroke-width=\"2\"/><line x1=\"-8\" y1=\"26\" x2=\"0\" y2=\"26\" stroke=\"#E8C873\" stroke-width=\"3\"/></g></svg>";var RAILS="<svg viewBox=\"0 0 360 160\"><path class=\"rl\" d=\"M180 145 C180 95 315 85 315 28\" fill=\"none\" stroke=\"rgba(232,200,115,.45)\" stroke-width=\"5\" stroke-dasharray=\"2 9\" stroke-linecap=\"round\"/><text x=\"315\" y=\"18\" text-anchor=\"middle\" fill=\"#5b9bd5\" font-family=\"Reem Kufi\" font-size=\"15\">إظهار</text><path class=\"rl\" d=\"M180 145 C180 95 225 85 225 28\" fill=\"none\" stroke=\"rgba(232,200,115,.45)\" stroke-width=\"5\" stroke-dasharray=\"2 9\" stroke-linecap=\"round\"/><text x=\"225\" y=\"18\" text-anchor=\"middle\" fill=\"#4fb38a\" font-family=\"Reem Kufi\" font-size=\"15\">إدغام</text><path class=\"rl\" d=\"M180 145 C180 95 135 85 135 28\" fill=\"none\" stroke=\"rgba(232,200,115,.45)\" stroke-width=\"5\" stroke-dasharray=\"2 9\" stroke-linecap=\"round\"/><text x=\"135\" y=\"18\" text-anchor=\"middle\" fill=\"#a989e6\" font-family=\"Reem Kufi\" font-size=\"15\">إقلاب</text><path class=\"rl\" d=\"M180 145 C180 95 45 85 45 28\" fill=\"none\" stroke=\"rgba(232,200,115,.45)\" stroke-width=\"5\" stroke-dasharray=\"2 9\" stroke-linecap=\"round\"/><text x=\"45\" y=\"18\" text-anchor=\"middle\" fill=\"#e0a050\" font-family=\"Reem Kufi\" font-size=\"15\">إخفاء</text><circle cx=\"180\" cy=\"145\" r=\"7\" fill=\"#E8C873\"/></svg>";var P=["M180 145 C180 95 315 85 315 28", "M180 145 C180 95 225 85 225 28", "M180 145 C180 95 135 85 135 28", "M180 145 C180 95 45 85 45 28"];
+
+var GAME={id:'tuhfa-tadhkira',station:'محطة أقسام المد اللازم',title:'تذكرة المد اللازم',
+lead:'لا يركب القطار إلا من معه تذكرة مختومة. اختمي جزأي التذكرة: كلمي أم حرفي، ثم مثقل أم مخفف.',
+how:['<b>كلمي:</b> السكون في كلمة · <b>حرفي:</b> في حروف فواتح السور','<b>مثقل:</b> مع إدغام (شدَّة) · <b>مخفف:</b> سكون بلا إدغام','<b>التذكرة الكاملة</b> تُكسبكِ نقاطًا إضافية'],scene:SCENE0};
+var A=[{v:'k',l:'كلمي'},{v:'h',l:'حرفي'}],B=[{v:'th',l:'مثقل'},{v:'kh',l:'مخفف'}];
+var D=[['الضَّالِّينَ','k','th','السكون في كلمة وأُدغم: كلمي مثقل.'],['دَابَّةٍ','k','th','كلمي مثقل.'],['الصَّاخَّةُ','k','th','كلمي مثقل.'],['الْحَاقَّةُ','k','th','كلمي مثقل.'],['أَتُحَاجُّونِّي','k','th','كلمي مثقل.'],
+['آلْآنَ','k','kh','سكون في كلمة بلا إدغام: كلمي مخفف، في موضعي يونس.'],
+['الٓمٓ: <mark>لام</mark>','h','th','اللام تُقرأ «لام» وتُدغم ميمها في الميم بعدها: حرفي مثقل.'],['طسٓمٓ: <mark>سين</mark>','h','th','نون «سين» تُدغم في الميم: حرفي مثقل.'],
+['الٓمٓ: <mark>ميم</mark>','h','kh','حرف من فواتح السور بلا إدغام: حرفي مخفف.'],['قٓ','h','kh','حرفي مخفف.'],['نٓ','h','kh','حرفي مخفف.'],['صٓ','h','kh','حرفي مخفف.'],['كٓهيعٓصٓ: <mark>كاف</mark>','h','kh','حرفي مخفف.'],['حمٓ: <mark>ميم</mark>','h','kh','حرفي مخفف.']];
+var Q;GAME.start=function(){Q=pick(D.filter(function(d){return d[1]==='k';}),5).concat(pick(D.filter(function(d){return d[1]==='h';}),5));Q=shuffle(Q);S.n=Q.length;S.total=Q.length*2;S.max=S.total*10+S.n*5;hud();GAME.next();};
+GAME.next=function(){if(S.i>=S.n)return finish();var d=Q[S.i],st=$('#stage');st.innerHTML='';
+ st.appendChild(E('div','q','اختمي التذكرة'));var tk=E('div','ticket','<div class="tw word">'+d[0]+'</div><div class="slots"><span id="s1">١ · النوع</span><span id="s2">٢ · الإدغام</span></div>');st.appendChild(tk);
+ var o=E('div','opts');var fb=E('div','fb','');st.appendChild(o);st.appendChild(fb);var r1;
+ function mk(arr,ans,slot,cb){o.innerHTML='';delete o.dataset.d;arr.forEach(function(x){var b=E('button','opt',x.l);b.onclick=function(){if(o.dataset.d)return;o.dataset.d=1;var ok=x.v===ans;b.classList.add(ok?'ok':'no');if(!ok)[].forEach.call(o.children,function(y,k){if(arr[k].v===ans)y.classList.add('ok');});gain(ok,b);var sl=tk.querySelector(slot);sl.textContent=label(arr,ans);sl.className=ok?'stamp':'stamp miss';cb(ok);};o.appendChild(b);});}
+ mk(A,d[1],'#s1',function(ok){r1=ok;setTimeout(function(){mk(B,d[2],'#s2',function(ok2){if(r1&&ok2){S.score+=5;hud();tk.classList.add('punched');}
+  fb.className='fb '+(r1&&ok2?'good':'bad');fb.innerHTML=(r1&&ok2?'تذكرة مختومة! +٥ ':'الصواب: <b>'+label(A,d[1])+' '+label(B,d[2])+'</b>. ')+d[3];
+  var nx=E('button','nx',S.i+1>=S.n?'النتيجة':'التالي ‹');nx.onclick=function(){S.i++;hud();GAME.next();};st.appendChild(nx);});},600);});
+};
+
+boot();</script></body></html>

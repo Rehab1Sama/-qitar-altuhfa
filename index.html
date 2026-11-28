@@ -3223,7 +3223,7 @@ html.fs1{font-size:112%}html.fs2{font-size:125%}
   var hwB=E('button','cl-chip');hwB.type='button';hwB.innerHTML='📚 واجباتي';
   var fsB=E('button','cl-chip fs-btn','أ+');fsB.type='button';fsB.setAttribute('aria-label','تكبير الخط');
   var meB=E('button','cl-chip');meB.type='button';
-  bar.appendChild(hwB);bar.appendChild(fsB);bar.appendChild(meB);document.body.appendChild(bar);
+  var gmB=E('a','cl-chip');gmB.href='games/';gmB.innerHTML='🚂 الألعاب';gmB.style.textDecoration='none';bar.appendChild(gmB);bar.appendChild(hwB);bar.appendChild(fsB);bar.appendChild(meB);document.body.appendChild(bar);
   var fs=+(ls('qitar-fs')||0);function applyFs(){document.documentElement.classList.remove('fs1','fs2');if(fs)document.documentElement.classList.add('fs'+fs);fsB.textContent=['أ+','أ++','أ'][fs];if(window.__qitarRefit)setTimeout(window.__qitarRefit,50);}
   applyFs();fsB.addEventListener('click',function(){fs=(fs+1)%3;ls('qitar-fs',String(fs));applyFs();});
   function setMe(){document.body.classList.toggle('cl-on',!!tok);meB.innerHTML='';var d=E('span','cl-sync'+(queue().length?' off':''));meB.appendChild(d);meB.appendChild(document.createTextNode(me||''));}
