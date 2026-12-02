@@ -1101,13 +1101,6 @@ body.bank-open{overflow:hidden}
       <p class="label" id="prog"></p>
       <button class="go" id="goBtn" type="button">انطلقي في الرحلة</button>
     </div>
-    <section class="appx" aria-label="ملحق الرحلة">
-      <span class="appx-k">ملحق الرحلة</span>
-      <div class="appx-row">
-        <a class="appx-card" href="#makharij"><i aria-hidden="true">📍</i><b>باب المخارج</b><small>من أين يخرج الحرف؟</small></a>
-        <a class="appx-card" href="#sifat"><i aria-hidden="true">〰️</i><b>باب الصفات</b><small>كيف يخرج الحرف؟</small></a>
-      </div>
-    </section>
   </div>
   <div class="view" id="appxView" hidden>
     <div class="topbar"><a class="back" href="#home">‹ المحطة الرئيسية</a><span class="logo logo-sm" role="img" aria-label="شعار سنا الآي"></span></div>
@@ -2565,6 +2558,24 @@ body.bank-open{overflow:hidden}
       function go(){if(window.__openBank)window.__openBank();}
       g.addEventListener('click',go);g.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();go();}});
     })();
+    /* لوحتا الملحق: المخارج والصفات */
+    [['makharij','المخارج','#CDE9F8',786],['sifat','الصفات','#C9EED7',842]].forEach(function(d){
+      var y=d[3],k=scK(y),w=scW(y),cx=scCx(y),sc=.9+.14*k,pw=118*sc,ph=36*sc,px=Math.min(400-pw/2-8,cx+(w/2+14+pw/2));
+      var g=E('g',{'class':'rs rs-appx',tabindex:0,role:'link','aria-label':'باب '+d[1]});
+      E('ellipse',{cx:px,cy:y,rx:14*sc,ry:4*sc,fill:'#4A3F66',opacity:.25},g);
+      E('rect',{x:px-2*sc,y:y-26*sc,width:4*sc,height:26*sc,fill:'#4C4A66'},g);
+      E('rect',{x:px-pw/2+3,y:y-26*sc-ph+3,width:pw,height:ph,rx:9*sc,fill:'#4A3F66',opacity:.22},g);
+      var pl=E('g',{'class':'r-pl'},g);
+      E('rect',{x:px-pw/2,y:y-26*sc-ph,width:pw,height:ph,rx:9*sc,fill:d[2],stroke:'#3A3866','stroke-width':2*sc},pl);
+      E('rect',{x:px-pw/2+3*sc,y:y-26*sc-ph+3*sc,width:pw-6*sc,height:ph-6*sc,rx:7*sc,fill:'none',stroke:'#fff','stroke-opacity':.75,'stroke-width':1.1*sc},pl);
+      var cy=y-26*sc-ph/2;
+      E('circle',{cx:px+pw/2-17*sc,cy:cy,r:10.5*sc,fill:'#3A3866'},pl);
+      var st=E('text',{x:px+pw/2-17*sc,y:cy+4.2*sc,'class':'r-nt','font-size':11*sc},pl);st.textContent='✦';
+      var nm=E('text',{x:px-8*sc,y:cy+4*sc,'class':'r-nm','font-size':11.3*sc},pl);nm.textContent='باب '+d[1];
+      function go(){location.hash=d[0];}
+      g.addEventListener('click',go);g.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();go();}});
+      setTimeout(function(){if(g.parentNode)g.parentNode.appendChild(g);},0);
+    });
     /* القطار (منظر أمامي) */
     scTrain=E('g',{'class':'r-train',role:'img','aria-label':'القطار. انقري ليعيد دخول المحطة'});scTrain.style.cursor='pointer';
     scTrain.addEventListener('click',function(){if(busy)return;var nx=nextIdx();scPlace(1000);scTravel(1000,scSt[nx]);});
