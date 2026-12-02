@@ -881,6 +881,18 @@ body:has(#home:not([hidden])) .wrap>.src{display:none}
 .confetti{position:absolute;inset:-20px 0 auto;height:0;pointer-events:none;z-index:5}
 .confetti i{position:absolute;top:0;width:8px;height:12px;border-radius:2px;opacity:0;animation:conf 2s ease-in forwards}
 @keyframes conf{0%{opacity:1;transform:translate(0,-10px) rotate(0)}100%{opacity:0;transform:translate(var(--dx),260px) rotate(var(--r))}}
+
+/* ===== ملحق الرحلة: المخارج والصفات ===== */
+.appx{display:flex;flex-direction:column;align-items:center;gap:12px;margin:6px 0 10px;text-align:center}
+.appx-k{font-family:var(--font-display);font-size:.95rem;color:var(--gold,#B8913E)}
+.appx-row{display:grid;grid-template-columns:1fr 1fr;gap:12px;width:100%;max-width:560px}
+.appx-card{display:flex;flex-direction:column;align-items:center;gap:4px;text-decoration:none;color:var(--ink);background:var(--surface,#fff);border:2px solid var(--ink);border-radius:18px;padding:14px 10px;box-shadow:0 0 0 4px var(--bg),0 0 0 5px var(--gold,#C9A54E),0 12px 20px -14px rgba(58,56,102,.5)}
+.appx-card b{font-family:var(--font-display);font-size:1.15rem}
+.appx-card small{font-size:.8rem;opacity:.75}
+.appx-card i{font-style:normal;font-size:1.5rem;line-height:1}
+#home .appx{order:4;padding:20px 16px 30px;margin:0}
+#home .appx-k{color:#3A3866;font-weight:700}
+#appxView .topbar{display:flex;align-items:center;justify-content:space-between;gap:12px}
 </style>
 <style id="v4">
 /* ===== خريطة الحروف ===== */
@@ -1089,6 +1101,18 @@ body.bank-open{overflow:hidden}
       <p class="label" id="prog"></p>
       <button class="go" id="goBtn" type="button">انطلقي في الرحلة</button>
     </div>
+    <section class="appx" aria-label="ملحق الرحلة">
+      <span class="appx-k">ملحق الرحلة</span>
+      <div class="appx-row">
+        <a class="appx-card" href="#makharij"><i aria-hidden="true">📍</i><b>باب المخارج</b><small>من أين يخرج الحرف؟</small></a>
+        <a class="appx-card" href="#sifat"><i aria-hidden="true">〰️</i><b>باب الصفات</b><small>كيف يخرج الحرف؟</small></a>
+      </div>
+    </section>
+  </div>
+  <div class="view" id="appxView" hidden>
+    <div class="topbar"><a class="back" href="#home">‹ المحطة الرئيسية</a><span class="logo logo-sm" role="img" aria-label="شعار سنا الآي"></span></div>
+    <header class="board"><div><span class="label" id="axKicker">ملحق الرحلة</span><h1 id="axTitle"></h1><p class="sub" id="axSub"></p></div></header>
+    <div id="axBody" style="display:contents"></div>
   </div>
 
   <!-- ===== شاشة المحطة ===== -->
@@ -2626,12 +2650,64 @@ body.bank-open{overflow:hidden}
     host.appendChild(box);setTimeout(function(){if(box.parentNode)box.parentNode.removeChild(box);},3200);
   }
 
+  /* ============ ملحق الرحلة: باب المخارج وباب الصفات ============ */
+  var APPX={
+    makharij:{title:'باب المخارج',sub:'من أين يخرج الحرف؟ · سبعة عشر مخرجًا',panels:[
+      {label:'تجربة المخرج',color:'--rose',title:'كيف تعرفين مخرج الحرف؟',blocks:[
+        {t:'p',text:'انطقي الحرف ساكنًا أو مشدَّدًا وقبله همزة متحركة، مثل: «أَبْ»، «أَتْ»، «أَلْ». فالموضع الذي ينقطع عنده الصوت هو مخرج الحرف.'},
+        {t:'facts',items:[['المخرج لغةً','موضع الخروج.'],['المخرج اصطلاحًا','محل خروج الحرف الذي يتميَّز به عن غيره.'],['عدد المخارج','سبعة عشر مخرجًا على المختار، وهو مذهب ابن الجزري.'],['المخارج العامة','خمسة: الجوف، والحلق، واللسان، والشفتان، والخيشوم.']]}]},
+      {label:'الجوف والحلق',color:'--sky',title:'الجوف والحلق: أربعة مخارج',blocks:[
+        {t:'facts',items:[['الجوف','حروف المد الثلاثة: الألف الساكنة المفتوح ما قبلها، والواو الساكنة المضموم ما قبلها، والياء الساكنة المكسور ما قبلها، مثل: ﴿نُوحِيهَا﴾.'],['أقصى الحلق','الهمزة والهاء.'],['وسط الحلق','العين والحاء.'],['أدنى الحلق','الغين والخاء.']]},
+        {t:'note',text:'هذه هي حروف الإظهار الحلقي الستة في باب النون الساكنة.'}]},
+      {label:'اللسان',color:'--mint',title:'اللسان: عشرة مخارج',blocks:[
+        {t:'facts',items:[['أقصى اللسان مع ما يحاذيه من الحنك الأعلى','القاف.'],['أقصى اللسان أسفل من مخرج القاف قليلًا','الكاف.'],['وسط اللسان مع ما يحاذيه من الحنك الأعلى','الجيم والشين والياء غير المدية.'],['إحدى حافتي اللسان أو كلتاهما مع الأضراس العليا','الضاد.'],['أدنى حافتي اللسان إلى منتهى طرفه مع لثة الأسنان العليا','اللام.'],['طرف اللسان تحت مخرج اللام قليلًا','النون.'],['طرف اللسان مع ظهره، قريبًا من مخرج النون','الراء.'],['طرف اللسان مع أصول الثنايا العليا','الطاء والدال والتاء.'],['طرف اللسان مع ما فوق الثنايا السفلى','الصاد والزاي والسين.'],['طرف اللسان مع أطراف الثنايا العليا','الظاء والذال والثاء.']]}]},
+      {label:'الشفتان والخيشوم',color:'--butter',title:'الشفتان والخيشوم: ثلاثة مخارج',blocks:[
+        {t:'facts',items:[['باطن الشفة السفلى مع أطراف الثنايا العليا','الفاء.'],['الشفتان معًا','الواو غير المدية بانفتاحهما، والباء والميم بانطباقهما.'],['الخيشوم','الغنة، وهي صفة في النون والميم.']]},
+        {t:'note',text:'لهذا سُمِّي الإخفاء والإدغام والإظهار في باب الميم الساكنة «شفويًّا».'}]},
+      {label:'في التحفة',color:'--lav',title:'أين ستحتاجين المخارج في التحفة؟',blocks:[
+        {t:'facts',items:[['الإظهار الحلقي','حروفه من الحلق، بعيدة عن مخرج النون، فتُظهر النون عندها.'],['باب الميم الساكنة','الباء والميم والواو والفاء حروف شفوية، لذلك احذري إخفاء الميم عند الواو والفاء.'],['المتجانسان','حرفان من مخرج واحد: الطاء والدال والتاء، والظاء والذال والثاء، والباء والميم.'],['المتقاربان','حرفان مخرجاهما متقاربان، مثل: اللام والراء، والقاف والكاف.']]}]}
+    ]},
+    sifat:{title:'باب الصفات',sub:'كيف يخرج الحرف؟ · سبع عشرة صفة',panels:[
+      {label:'معنى الصفة',color:'--rose',title:'ما الصفة؟ ولماذا نتعلَّمها؟',blocks:[
+        {t:'facts',items:[['الصفة','الكيفية التي يخرج بها الحرف عند النطق به، كالجهر والهمس.'],['فائدتها','تمييز الحروف التي تشترك في مخرج واحد، وتحسين النطق بها.'],['أقسامها','صفات لها ضد، وهي خمس أزواج. وصفات لا ضد لها، وهي سبع.']]},
+        {t:'note',text:'جرِّبي: الطاء والتاء من مخرج واحد، لكن الطاء قوية مفخَّمة والتاء خفيفة مرقَّقة. الفرق بينهما هو الصفات.'}]},
+      {label:'لها ضد',color:'--sky',title:'الصفات التي لها ضد',blocks:[
+        {t:'facts',items:[['الهمس','جريان النفس عند النطق بالحرف. حروفه: «فَحَثَّهُ شَخْصٌ سَكَتْ».'],['الجهر','انحباس النفس عند النطق بالحرف، وحروفه باقي الحروف.'],['الشدة','انحباس الصوت. حروفها: «أَجِدْ قَطٍ بَكَتْ».'],['التوسط','بين الشدة والرخاوة. حروفه: «لِنْ عُمَرْ».'],['الرخاوة','جريان الصوت، وحروفها باقي الحروف.'],['الاستعلاء','ارتفاع أقصى اللسان إلى الحنك الأعلى. حروفه: «خُصَّ ضَغْطٍ قِظْ».'],['الاستفال','انخفاض اللسان عن الحنك الأعلى، وحروفه باقي الحروف.'],['الإطباق','انطباق اللسان على الحنك الأعلى. حروفه: الصاد والضاد والطاء والظاء.'],['الانفتاح','تجافي اللسان عن الحنك الأعلى، وحروفه باقي الحروف.'],['الإذلاق','خفة الحرف وخروجه من طرف اللسان والشفة. حروفه: «فِرَّ مِنْ لُبِّ».'],['الإصمات','ثقل الحرف، وحروفه باقي الحروف.']]}]},
+      {label:'لا ضد لها',color:'--mint',title:'الصفات التي لا ضد لها',blocks:[
+        {t:'facts',items:[['الصفير','صوت زائد يشبه صفير الطائر: الصاد والزاي والسين.'],['القلقلة','اضطراب الحرف الساكن حتى يُسمع له نبرة قوية. حروفها: «قُطْبُ جَدٍ».'],['اللين','خروج الحرف بسهولة: الواو والياء الساكنتان المفتوح ما قبلهما، مثل: ﴿خَوْفٍ﴾، ﴿بَيْتٍ﴾.'],['الانحراف','ميل الحرف بعد خروجه: اللام والراء.'],['التكرير','ارتعاد طرف اللسان عند النطق: الراء، ويُتجنَّب المبالغة فيه.'],['التفشي','انتشار الريح في الفم: الشين.'],['الاستطالة','امتداد الصوت من أول حافة اللسان إلى آخرها: الضاد.']]}]},
+      {label:'في التحفة',color:'--lav',title:'أين ستحتاجين الصفات في التحفة؟',blocks:[
+        {t:'facts',items:[['المثلان','اتفقا مخرجًا وصفةً، مثل الباءين في ﴿اضْرِبْ بِعَصَاكَ﴾.'],['المتجانسان','اتفقا مخرجًا واختلفا صفةً، مثل الطاء والتاء: الطاء مطبقة مستعلية، والتاء منفتحة مستفلة.'],['المتقاربان','تقاربا مخرجًا أو صفةً، مثل اللام والراء.'],['مد اللين','مأخوذ من صفة اللين في الواو والياء الساكنتين المفتوح ما قبلهما.']]}]}
+    ]}
+  };
+  var axView=document.getElementById('appxView'),axBody=document.getElementById('axBody'),axBuilt={};
+  function buildAppx(id){
+    var a=APPX[id];if(axBuilt[id])return axBuilt[id];
+    var st=el('div','station');var sec=el('section');var lab=el('h2','label','اختاري رصيفًا');lab.style.marginBottom='10px';sec.appendChild(lab);
+    var tabs=el('div','tabs');tabs.setAttribute('role','tablist');sec.appendChild(tabs);st.appendChild(sec);var T=[];
+    a.panels.forEach(function(p,i){
+      var col='var('+(p.color||PCOL[i%6])+')',tid='ax-'+id+'-t'+i,pid='ax-'+id+'-p'+i;
+      var tab=el('button','tab',p.label);tab.id=tid;tab.type='button';tab.setAttribute('role','tab');tab.setAttribute('aria-controls',pid);tab.setAttribute('aria-selected',i===0?'true':'false');tab.style.setProperty('--tabc',col);tabs.appendChild(tab);
+      var panel=el('section','panel');panel.id=pid;panel.setAttribute('role','tabpanel');panel.style.setProperty('--tabc',col);if(i>0)panel.hidden=true;
+      panel.appendChild(el('h2',null,p.title));p.blocks.forEach(function(b){renderBlock(panel,b);});st.appendChild(panel);T.push([tab,panel]);
+    });
+    T.forEach(function(x){x[0].addEventListener('click',function(){T.forEach(function(y){var on=y===x;y[0].setAttribute('aria-selected',on?'true':'false');y[1].hidden=!on;});});});
+    axBody.appendChild(st);axBuilt[id]=st;return st;
+  }
+  function showAppx(id){
+    home.hidden=true;stView.hidden=true;axView.hidden=false;
+    Object.keys(axBuilt).forEach(function(k){axBuilt[k].hidden=true;});
+    buildAppx(id).hidden=false;
+    document.getElementById('axTitle').textContent=APPX[id].title;document.getElementById('axSub').textContent=APPX[id].sub;
+    window.scrollTo(0,0);
+  }
   function showHome(scroll){
-    stView.hidden=true;bankView.hidden=true;home.hidden=false;buildScene();updateMapState();window.scrollTo(0,0);
+    axView.hidden=true;stView.hidden=true;bankView.hidden=true;home.hidden=false;buildScene();updateMapState();window.scrollTo(0,0);
   }
   function fromHash(scroll){
     var id=(location.hash||'').slice(1),s=null;
     STATIONS.forEach(function(x){if(x.id===id)s=x;});
+    if(APPX[id]){showAppx(id);return;}
+    axView.hidden=true;
     if(id==='bank'){showHome(scroll);if(window.__openBank)setTimeout(window.__openBank,0);return;}
     if(!s){showHome(scroll);return;}
     home.hidden=true;stView.hidden=false;
