@@ -58,6 +58,11 @@ h1{font:700 clamp(1.5rem,5.5vw,2.2rem) var(--fd);margin:.1rem 0 .3rem;color:#fff
 .lock{text-align:center;padding:40px 16px}
 .lock a{color:var(--navy);font-weight:700}
 .note{font-size:.82rem;color:var(--mut);text-align:center;margin-top:14px}
+.race{margin-top:16px;text-align:right;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14);border-radius:16px;padding:12px}
+.rc-h{font:700 1.05rem var(--fd);color:var(--gold2)}.rc-s{font-size:.8rem;color:#aebbd0;margin:2px 0 8px}
+.rc-r{display:grid;grid-template-columns:30px 1fr auto 52px;gap:8px;align-items:center;padding:7px 8px;border-radius:10px;font-size:.88rem;color:#e7edf5}
+.rc-r+.rc-r{border-top:1px solid rgba(255,255,255,.08)}.rc-r.me{background:rgba(232,200,115,.18);color:#fff}
+.rc-n{text-align:center}.rc-p{font:700 .95rem var(--fd);color:var(--gold2)}.rc-t{font-size:.8rem;color:#aebbd0;text-align:left;direction:ltr}
 
 .ticket{position:relative;margin:6px auto;max-width:360px;border-radius:16px;background:#FBF8F1;color:#1B3558;padding:12px 16px;border:2px dashed #A9843A;transition:.4s}
 .ticket .word{color:#1B3558;margin:0}.ticket .word mark{color:#A9843A}
@@ -78,21 +83,30 @@ function E(t,c,h){var e=document.createElement(t);if(c)e.className=c;if(h!=null)
 function shuffle(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t;}return a;}
 function pick(a,n){return shuffle(a).slice(0,n);}
 var TOK=ls('qitar-token');
-var S={score:0,streak:0,best:0,right:0,n:0,i:0};
+var S={score:0,streak:0,best:0,right:0,n:0,i:0,t0:Date.now()};
 function gain(ok,el){if(ok){S.streak++;S.right++;var g=10+Math.min(S.streak-1,5)*2;S.score+=g;if(el)popAt(el,'+'+ar(g));}else S.streak=0;hud();return ok;}
 function popAt(el,t){var r=el.getBoundingClientRect(),c=$('#cab').getBoundingClientRect();var p=E('div','pop',t);p.style.left=(r.left-c.left+r.width/2-14)+'px';p.style.top=(r.top-c.top)+'px';$('#cab').appendChild(p);setTimeout(function(){p.remove();},1000);}
 function hud(){var h=$('#hud');if(!h)return;var r='';for(var k=0;k<S.n;k++)r+='<i class="'+(k<S.i?'on':k===S.i?'cur':'')+'"></i>';
  h.innerHTML='<div class="rail">'+r+'</div><div class="chips"><span class="chip">النقاط <b>'+ar(S.score)+'</b></span><span class="chip'+(S.streak>=3?' hot':'')+'">متتالية <b>'+ar(S.streak)+'</b></span></div>';}
-function report(){if(!TOK)return;try{fetch(URL_+'/rest/v1/rpc/tf_save_game',{method:'POST',headers:{apikey:KEY_,Authorization:'Bearer '+KEY_,'Content-Type':'application/json'},body:JSON.stringify({p_token:TOK,p_game:GAME.id,p_score:S.score,p_max:Math.max(1,S.max||S.n*10)})}).catch(function(){});}catch(e){}}
+function rpc(n,a){return fetch(URL_+'/rest/v1/rpc/tf_'+n,{method:'POST',headers:{apikey:KEY_,Authorization:'Bearer '+KEY_,'Content-Type':'application/json'},body:JSON.stringify(a)}).then(function(r){return r.json();});}
+function report(){if(!TOK)return Promise.resolve();S.secs=Math.max(1,Math.round((Date.now()-S.t0)/1000));
+ return rpc('save_game_time',{p_token:TOK,p_game:GAME.id,p_score:S.score,p_max:Math.max(1,S.max||S.n*10),p_secs:S.secs}).catch(function(){});}
+function mmss(t){t=+t||0;var m=Math.floor(t/60),x=t%60;return ar(m)+':'+ar(x<10?'0'+x:x);}
+function race(box){if(!TOK)return;box.innerHTML='<div class="rc-h">🚉 سباق المحطات</div><p class="rc-s">جارٍ التحميل…</p>';
+ rpc('race',{p_token:TOK,p_game:GAME.id}).then(function(r){if(!r||!r.ok){box.innerHTML='';return;}
+  var rows=r.rows||[];var h='<div class="rc-h">🚉 سباق المحطات</div><p class="rc-s">أفضل البنات في '+(r.circle?'حلقة «'+r.circle+'»':'حلقتكِ')+' بهذه اللعبة: الأعلى نقاطًا ثم الأسرع</p>';
+  if(!rows.length)h+='<p class="rc-s">كوني أول من يدخل السباق 🌸</p>';
+  rows.forEach(function(x,i){h+='<div class="rc-r'+(x.me?' me':'')+'"><span class="rc-n">'+(i<3?['🥇','🥈','🥉'][i]:ar(i+1))+'</span><span class="rc-nm">'+String(x.name).replace(/[<>&]/g,'')+(x.me?' (أنتِ)':'')+'</span><span class="rc-p">'+ar(x.score)+'</span><span class="rc-t">'+mmss(x.secs)+'</span></div>';});
+  box.innerHTML=h;}).catch(function(){box.innerHTML='';});}
 function intro(){var b=+(ls('qitar-game-'+GAME.id)||0);var c=$('#cab');
  c.innerHTML='<div class="eyb">'+GAME.station+'</div><h1>'+GAME.title+'</h1><p class="lead">'+GAME.lead+'</p>'+(GAME.scene?'<div class="scene">'+GAME.scene+'</div>':'')+'<div class="how">'+GAME.how.map(function(x){return '<div>'+x+'</div>';}).join('')+'</div><button class="cta" id="go">انطلقي</button>'+(b?'<span class="sub">أفضل نتيجة: '+ar(b)+'</span>':'');
  $('#go').onclick=start;}
-function start(){S={score:0,streak:0,right:0,n:0,i:0,max:0};$('#cab').innerHTML='<div class="hud" id="hud"></div><div id="stage"></div>';GAME.start();}
-function finish(extra){var c=$('#cab'),b=+(ls('qitar-game-'+GAME.id)||0),nb=S.score>b;if(nb)ls('qitar-game-'+GAME.id,String(S.score));report();
+function start(){S={score:0,streak:0,right:0,n:0,i:0,max:0,t0:Date.now()};$('#cab').innerHTML='<div class="hud" id="hud"></div><div id="stage"></div>';GAME.start();}
+function finish(extra){var c=$('#cab'),b=+(ls('qitar-game-'+GAME.id)||0),nb=S.score>b;if(nb)ls('qitar-game-'+GAME.id,String(S.score));var rp=report();
  var tot=S.total||S.n,p=tot?Math.round(S.right*100/tot):0;
  var msg=p>=90?'رحلة موفَّقة، وصل القطار بسلام 🌸':p>=70?'أحسنتِ، قريبة من الإتقان 🌿':'جرِّبي مرة ثانية، كل رحلة تقوِّيكِ ♥';
- c.innerHTML='<div class="end"><div class="eyb">انتهت الرحلة</div><div class="big">'+ar(S.score)+'</div><p>نقطة'+(nb&&b?' · رقم جديد!':'')+'</p><p>إجابات صحيحة: '+ar(S.right)+' من '+ar(tot)+'</p><p>'+msg+'</p>'+(extra||'')+'<div class="row"><button class="cta" id="again">رحلة جديدة</button><a class="ghost" href="./">محطة الألعاب</a></div></div>';
- $('#again').onclick=start;}
+ c.innerHTML='<div class="end"><div class="eyb">انتهت الرحلة</div><div class="big">'+ar(S.score)+'</div><p>نقطة'+(nb&&b?' · رقم جديد!':'')+'</p><p>إجابات صحيحة: '+ar(S.right)+' من '+ar(tot)+'</p><p>'+msg+'</p>'+(extra||'')+'<p>الوقت: '+mmss(Math.max(1,Math.round((Date.now()-S.t0)/1000)))+'</p><div class="row"><button class="cta" id="again">رحلة جديدة</button><a class="ghost" href="./">محطة الألعاب</a></div><div class="race" id="race"></div></div>';
+ $('#again').onclick=start;rp.then(function(){race($('#race'));});}
 function choice(stage,item,opts,onDone,cols){
  var o=E('div','opts');if(cols)o.style.gridTemplateColumns='repeat('+cols+',1fr)';var fb=E('div','fb','');var done=false;
  opts.forEach(function(op){var b=E('button','opt',op.l);b.type='button';b.onclick=function(){if(done)return;done=true;var ok=op.v===item.a;

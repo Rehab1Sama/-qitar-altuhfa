@@ -902,6 +902,28 @@ body:has(#home:not([hidden])) .wrap>.src{display:none}
 .gm-tile i{font-style:normal;font-size:1.3rem;line-height:1.2}
 .gm-tile.star{grid-column:1/-1;background:#3A3866;color:#FFF0B8;border-color:#C9A24B}
 .gm-tile.star small{color:#E8DDB0;opacity:1}
+
+/* ===== صندوق المحطة ===== */
+.box-btn{font:inherit;font-weight:700;color:#3A3866;background:linear-gradient(180deg,#FBE7A6,#EDC86A);border:2px solid #3A3866;border-radius:14px;padding:9px 16px;cursor:pointer}
+.ticket:not(.done) .box-btn{display:none}
+#boxOv{position:fixed;inset:0;z-index:300;background:rgba(30,28,60,.62);display:grid;place-items:center;padding:16px;overflow:auto}
+#boxOv .bx{width:100%;max-width:420px;text-align:center}
+.bx-gift{width:190px;margin:0 auto;cursor:pointer;display:block}
+.bx-gift .lid{transition:transform .8s cubic-bezier(.3,1.4,.6,1),opacity .6s .3s;transform-origin:100px 70px}
+.bx-gift.open .lid{transform:translate(40px,-90px) rotate(28deg);opacity:0}
+.bx-tap{color:#fff;font-family:var(--font-display);margin:10px 0 0}
+.bx-card{display:none;background:linear-gradient(180deg,#E6E0FA,#F6E3EE 45%,#FDF1E6);border-radius:24px;padding:20px 18px;color:#2E2B5F;text-align:right;box-shadow:0 20px 40px rgba(0,0,0,.3);animation:bxin .6s cubic-bezier(.3,1.4,.6,1)}
+.bx.opened .bx-card{display:block}.bx.opened .bx-gift,.bx.opened .bx-tap{display:none}
+@keyframes bxin{from{transform:translateY(40px) scale(.9);opacity:0}}
+.bx-k{font-family:var(--font-display);color:#A27D33;font-size:.85rem;text-align:center}
+.bx-card h3{font-family:var(--font-display);margin:2px 0 12px;text-align:center;font-size:1.3rem}
+.bx-sec{background:rgba(255,255,255,.75);border-radius:16px;padding:10px 14px;margin-bottom:10px}
+.bx-sec b{display:block;font-family:var(--font-display);color:#A27D33;font-size:.85rem;margin-bottom:2px}
+.bx-sec p{margin:0;line-height:1.9}
+.bx-v{font-family:var(--font-verse,'Amiri'),serif;font-size:1.15rem;text-align:center}
+.bx-row{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:6px}
+.bx-row button{font:inherit;font-weight:700;border-radius:12px;padding:9px 14px;cursor:pointer;border:2px solid #2E2B5F;background:#2E2B5F;color:#FFF0C2}
+.bx-row button.gh{background:#fff;color:#2E2B5F}
 #appxView .topbar{display:flex;align-items:center;justify-content:space-between;gap:12px}
 </style>
 <style id="v4">
@@ -1260,6 +1282,7 @@ body.bank-open{overflow:hidden}
       <h3 id="ticket-h">محطة المؤلف</h3>
     </div>
     <button class="stamp-btn" id="stampBtn" type="button">اختمي المحطة</button>
+    <button class="box-btn" id="boxBtn" type="button">🎁 صندوق المحطة</button>
     <div class="stamp" aria-live="polite">تم<br>الختم</div>
   </section>
 
@@ -2232,6 +2255,7 @@ body.bank-open{overflow:hidden}
       }
       var st=readStamps();st[s.id]=true;saveStamps(st);refreshTicket();buildRoute();updateRail();
       gate.classList.add('open');confetti(gate);
+      setTimeout(function(){if(window.__openBox)window.__openBox(s.id);},1600);
       stage.innerHTML='';
       var c=el('div','g-card g-done');
       var t=el('div','g-ticket');
@@ -2255,6 +2279,59 @@ body.bank-open{overflow:hidden}
     var s=readStamps();s[current.id]=true;saveStamps(s);refreshTicket();buildRoute();
   });
 
+  /* ============ صندوق المحطة ============ */
+  var BOX={
+    author:['سمَّى الجمزوري منظومته «تحفة الأطفال» تواضعًا، وهي نافعة للصغار والكبار.','تحفة الأطفال','اللهم ارحم الإمام الجمزوري، وانفعنا بما علَّمنا.'],
+    noon:['حروف الإظهار الستة كلها من الحلق، بعيدة عن مخرج النون، لذلك تظهر النون عندها.','للحلق ست','اللهم اجعل القرآن ربيع قلوبنا ونور صدورنا.'],
+    tashdid:['الغنة صوت يخرج من الخيشوم، ومقدارها في النون والميم المشدَّدتين حركتان.','وغن ميما','اللهم زيِّن أصواتنا بالقرآن.'],
+    mim:['احذري إخفاء الميم عند الواو والفاء؛ فالواو من مخرجها، والفاء قريبة منه.','واحذر لدى واو','اللهم علِّمنا ما ينفعنا، وانفعنا بما علَّمتنا.'],
+    lam:['سُمِّيت القمرية لأنها تظهر كما يظهر القمر، والشمسية لأنها تختفي كما تختفي النجوم في ضوء الشمس.','سمها قمري','اللهم نوِّر قلوبنا بكتابك.'],
+    mithlain:['معرفة المخارج والصفات مفتاح هذا الباب، فبهما تفرِّقين بين المثلين والمتجانسين والمتقاربين.','اتفق','اللهم فقِّهنا في الدين، وعلِّمنا التأويل.'],
+    madd:['المد الطبيعي لا يقوم الحرف إلا به، لذلك سُمِّي أصليًّا.','والمد اصلي','اللهم اجعلنا من أهل القرآن، الذين هم أهلك وخاصَّتك.'],
+    hamz:['سُمِّي المتصل واجبًا لإجماع القرَّاء على مدِّه زيادة على المد الطبيعي.','فواجب','اللهم ذكِّرنا منه ما نُسِّينا، وعلِّمنا منه ما جهلنا.'],
+    lazim:['سُمِّي لازمًا للزوم سببه وصلًا ووقفًا، ولزوم مدِّه ستَّ حركات.','اقسام لازم','اللهم ارزقنا تلاوته آناء الليل وأطراف النهار.'],
+    khatima:['عدد أبيات المنظومة ٦١ بيتًا، ونُظمت سنة ١١٩٨هـ، وكلاهما محسوب بحساب الجمل.','ند بدا','اللهم اجعل القرآن حجة لنا لا علينا، وتقبَّل منا رحلتنا.']
+  };
+  function normA(t){return String(t||'').replace(/[ً-ٰٟـ]/g,'').replace(/[أإآ]/g,'ا');}
+  function boxVerse(id){var key=normA(BOX[id][1]),V=window.__V||[];for(var i=0;i<V.length;i++){if(normA(V[i][1]+' '+V[i][2]).indexOf(key)>-1)return V[i];}return null;}
+  function openBox(id){
+    var b=BOX[id];if(!b)return;var s=null;STATIONS.forEach(function(x){if(x.id===id)s=x;});var v=boxVerse(id);
+    var ov=document.getElementById('boxOv');if(ov)ov.remove();ov=el('div');ov.id='boxOv';ov.dir='rtl';ov.setAttribute('role','dialog');
+    var bx=el('div','bx');ov.appendChild(bx);
+    bx.insertAdjacentHTML('beforeend','<svg class="bx-gift" viewBox="0 0 200 200" aria-label="صندوق مغلق"><rect x="34" y="84" width="132" height="98" rx="10" fill="#F7C6D7" stroke="#2E2B5F" stroke-width="4"/><rect x="90" y="84" width="20" height="98" fill="#E8C873" stroke="#2E2B5F" stroke-width="3"/><g class="lid"><rect x="26" y="62" width="148" height="28" rx="8" fill="#D8CEF6" stroke="#2E2B5F" stroke-width="4"/><rect x="90" y="62" width="20" height="28" fill="#E8C873" stroke="#2E2B5F" stroke-width="3"/><path d="M100 62 C80 30 52 40 64 58 C70 66 90 64 100 62 C110 64 130 66 136 58 C148 40 120 30 100 62Z" fill="#E8C873" stroke="#2E2B5F" stroke-width="3"/></g><g fill="#FFF0C2"><circle cx="20" cy="40" r="4"/><circle cx="180" cy="30" r="3"/><circle cx="176" cy="110" r="3.5"/><circle cx="16" cy="130" r="3"/></g></svg><p class="bx-tap">المسي الصندوق لتفتحيه 🌸</p>');
+    var c=el('div','bx-card');bx.appendChild(c);
+    c.appendChild(el('div','bx-k','صندوق '+(s?s.title:'')));c.appendChild(el('h3',null,'هديتكِ من هذه المحطة'));
+    function sec(t,x,cls){var d=el('div','bx-sec');d.appendChild(el('b',null,t));var p=el('p',cls||null,x);d.appendChild(p);c.appendChild(d);}
+    sec('فائدة',b[0]);if(v)sec('بيت من المحطة',v[1]+' ❁ '+v[2],'bx-v');sec('دعاء',b[2]);
+    var row=el('div','bx-row');c.appendChild(row);
+    var sv=el('button',null,'حفظ البطاقة صورة');sv.type='button';var sh=el('button',null,'مشاركة');sh.type='button';var cl=el('button','gh','إغلاق');cl.type='button';row.appendChild(sv);row.appendChild(sh);row.appendChild(cl);
+    var txt=(s?s.title:'')+'\n\nفائدة: '+b[0]+(v?'\n\n'+v[1]+' ❁ '+v[2]:'')+'\n\n'+b[2]+'\n\nمن رحلة «قطار التحفة» · مقرأة سَنا الآي';
+    cl.onclick=function(){ov.remove();};ov.addEventListener('click',function(e){if(e.target===ov)ov.remove();});
+    sh.onclick=function(){if(navigator.share){navigator.share({text:txt}).catch(function(){});}else{try{navigator.clipboard.writeText(txt);sh.textContent='نُسخت ✓';}catch(e){}}};
+    sv.onclick=function(){var F=['700 72px "Reem Kufi"','600 32px "Reem Kufi"','500 40px "IBM Plex Sans Arabic"','400 48px "Amiri"'];Promise.all(F.map(function(f){return document.fonts.load(f).catch(function(){});})).then(function(){drawBox(s?s.title:'',b,v);});};
+    var g=bx.querySelector('.bx-gift');function op(){g.classList.add('open');setTimeout(function(){bx.classList.add('opened');},650);}
+    g.addEventListener('click',op);bx.querySelector('.bx-tap').addEventListener('click',op);
+    document.body.appendChild(ov);
+  }
+  function drawBox(title,b,v){
+    var W=1080,H=1350,cv=document.createElement('canvas');cv.width=W;cv.height=H;var x=cv.getContext('2d');
+    var g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,'#E6E0FA');g.addColorStop(.45,'#F6E3EE');g.addColorStop(1,'#FDF1E6');x.fillStyle=g;x.fillRect(0,0,W,H);
+    x.strokeStyle='#D8C38E';x.lineWidth=4;x.strokeRect(40,40,W-80,H-80);x.lineWidth=1.5;x.strokeRect(56,56,W-112,H-112);
+    x.direction='rtl';x.textAlign='center';
+    function lines(t,font,maxW){x.font=font;var w=t.split(' '),L=[],line='';w.forEach(function(k){var tt=line?line+' '+k:k;if(x.measureText(tt).width>maxW&&line){L.push(line);line=k;}else line=tt;});if(line)L.push(line);return L;}
+    var BL=[['فائدة',b[0],'500 40px "IBM Plex Sans Arabic"',64]];if(v)BL.push(['بيت من المحطة','','400 48px "Amiri"',82,[v[1],v[2]]]);BL.push(['دعاء',b[2],'500 40px "IBM Plex Sans Arabic"',64]);
+    BL.forEach(function(k){k.L=k[4]||lines(k[1],k[2],800);k.h=(k[4]?130:100)+k.L.length*k[3];});
+    var head=200,gap=34,total=head+BL.reduce(function(a,k){return a+k.h+gap;},0)-gap;var y=Math.max(110,(H-80-total)/2+30);
+    x.font='600 36px "Reem Kufi"';x.fillStyle='#A27D33';x.fillText('صندوق '+title,W/2,y+30);
+    x.font='700 72px "Reem Kufi"';x.fillStyle='#2E2B5F';x.fillText('هديتكِ من هذه المحطة',W/2,y+130);y+=head;
+    BL.forEach(function(k){x.fillStyle='rgba(255,255,255,.8)';x.beginPath();if(x.roundRect)x.roundRect(100,y,W-200,k.h,32);else x.rect(100,y,W-200,k.h);x.fill();
+      x.font='600 32px "Reem Kufi"';x.fillStyle='#A27D33';x.fillText(k[0],W/2,y+56);
+      x.font=k[2];x.fillStyle='#2E2B5F';k.L.forEach(function(l,i){x.fillText(l,W/2,y+(k[4]?140:110)+i*k[3]);});y+=k.h+gap;});
+    x.font='500 30px "IBM Plex Sans Arabic"';x.fillStyle='#5A5690';x.fillText('من رحلة «قطار التحفة» · مقرأة سَنا الآي',W/2,H-90);
+    var url=cv.toDataURL('image/png');var a=document.createElement('a');a.href=url;a.download='صندوق-'+title.replace(/\s+/g,'-')+'.png';document.body.appendChild(a);a.click();a.remove();
+  }
+  window.__openBox=openBox;
+  document.getElementById('boxBtn').addEventListener('click',function(){openBox(current.id);});
   function buildRoute(){updateMapState();}
 
   /* ============ الشريط السفلي: سكة صغيرة بين المحطات ============ */
@@ -2740,7 +2817,7 @@ body.bank-open{overflow:hidden}
       {q:'المتجانسان حرفان:',o:['اتفقا مخرجًا واختلفا صفةً','اتفقا مخرجًا وصفةً','تقاربا مخرجًا'],a:0}
      ]}
   };
-  var GMAP={noon:['tahwila','تحويلة القضبان'],tashdid:['ghunna','عربات الغُنَّة'],mim:['ishara','إشارة الميم'],lam:['haqaib','فرز الحقائب'],mithlain:['rabt','ربط العربات'],madd:['addad','عدَّاد المد'],hamz:['addad','عدَّاد المد'],lazim:['tadhkira','تذكرة المد اللازم'],khatima:['rihla','الرحلة الكبرى']};
+  var GMAP={noon:['tahwila','تحويلة القضبان'],tashdid:['ghunna','عربات الغُنَّة'],mim:['ishara','إشارة الميم'],lam:['haqaib','فرز الحقائب'],mithlain:['rabt','ربط العربات'],madd:['addad','عدَّاد المد'],hamz:['addad','عدَّاد المد'],lazim:['tadhkira','تذكرة المد اللازم'],khatima:['rihla','الرحلة الكبرى'],makharij:['fam','خريطة الفم'],sifat:['mizan','الميزان']};
   var GMODES=[['mc','🎯','اختيار من متعدد','أسئلة مع التعليل'],['tf','⚡','صح أم خطأ','سباق سريع بمؤقت'],['cards','🃏','بطاقات مقلوبة','طابقي السؤال بجوابه'],['order','🧩','رتِّبي البيت','رتِّبي كلمات الشطر'],['blank','✏️','أكملي الكلمة','الكلمة الناقصة في البيت'],['sort','🗂️','صنِّفي الأمثلة','كل مثال تحت حكمه']];
   var SORTOK={noon:1,mim:1,lam:1,mithlain:1,hamz:1,lazim:1,tashdid:1};
   function renderGames(boxId,key,appx){
