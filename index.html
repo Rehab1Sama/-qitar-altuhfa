@@ -892,6 +892,16 @@ body:has(#home:not([hidden])) .wrap>.src{display:none}
 .appx-card i{font-style:normal;font-size:1.5rem;line-height:1}
 #home .appx{order:4;padding:20px 16px 30px;margin:0}
 #home .appx-k{color:#3A3866;font-weight:700}
+
+.gm-sec h2{margin:0 0 4px}
+.gm-sub{margin:0 0 10px;font-size:.9rem;opacity:.75}
+.gm-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.gm-tile{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:right;font:inherit;color:var(--ink);background:var(--surface,#fff);border:2px solid var(--ink);border-radius:16px;padding:12px;cursor:pointer;text-decoration:none;box-shadow:0 10px 18px -14px rgba(58,56,102,.55)}
+.gm-tile b{font-family:var(--font-display);font-size:1rem}
+.gm-tile small{font-size:.78rem;opacity:.75;line-height:1.5}
+.gm-tile i{font-style:normal;font-size:1.3rem;line-height:1.2}
+.gm-tile.star{grid-column:1/-1;background:#3A3866;color:#FFF0B8;border-color:#C9A24B}
+.gm-tile.star small{color:#E8DDB0;opacity:1}
 #appxView .topbar{display:flex;align-items:center;justify-content:space-between;gap:12px}
 </style>
 <style id="v4">
@@ -1106,6 +1116,7 @@ body.bank-open{overflow:hidden}
     <div class="topbar"><a class="back" href="#home">‹ المحطة الرئيسية</a><span class="logo logo-sm" role="img" aria-label="شعار سنا الآي"></span></div>
     <header class="board"><div><span class="label" id="axKicker">ملحق الرحلة</span><h1 id="axTitle"></h1><p class="sub" id="axSub"></p></div></header>
     <div id="axBody" style="display:contents"></div>
+    <section class="sec gm-sec" aria-label="ألعاب الباب"><h2>ألعاب الباب</h2><p class="gm-sub">العبي وثبِّتي ما تعلَّمتِه في هذا الباب</p><div class="gm-grid" id="axGames"></div></section>
   </div>
 
   <!-- ===== شاشة المحطة ===== -->
@@ -1251,6 +1262,8 @@ body.bank-open{overflow:hidden}
     <button class="stamp-btn" id="stampBtn" type="button">اختمي المحطة</button>
     <div class="stamp" aria-live="polite">تم<br>الختم</div>
   </section>
+
+  <section class="sec gm-sec" aria-label="ألعاب المحطة"><h2>ألعاب المحطة</h2><p class="gm-sub">العبي وثبِّتي ما تعلَّمتِه في هذه المحطة</p><div class="gm-grid" id="stGames"></div></section>
 
   <nav class="pager" aria-label="التنقل بين المحطات">
     <a class="pg" id="nextLink" href="#noon">المحطة التالية ‹</a>
@@ -2285,7 +2298,7 @@ body.bank-open{overflow:hidden}
     else{nx.href='#'+s.id;nx.setAttribute('aria-disabled','true');nx.textContent='وصلتِ إلى المحطة الأخيرة';}
     if(idx>0){pv.href='#'+STATIONS[idx-1].id;pv.setAttribute('aria-disabled','false');}
     else{pv.href='#'+s.id;pv.setAttribute('aria-disabled','true');}
-    renderQuiz(s.quiz);refreshTicket();buildRoute();updateRail();
+    renderQuiz(s.quiz);refreshTicket();buildRoute();updateRail();renderGames('stGames',s.id,false);
     if(scroll)window.scrollTo(0,0);
     requestAnimationFrame(refitAll);
   }
@@ -2517,8 +2530,8 @@ body.bank-open{overflow:hidden}
       E('ellipse',{cx:0,cy:0,rx:9,ry:2.5,fill:'#4A3F66',opacity:.25},g);E('rect',{x:-2,y:-62,width:4,height:62,fill:'#4C4A66'},g);E('rect',{x:-5,y:-6,width:10,height:6,rx:1,fill:'#3B3957'},g);
       E('circle',{cx:0,cy:-68,r:14,fill:'url(#rGlow)'},g);E('path',{d:'M-6 -66 L-4 -78 H4 L6 -66Z',fill:'#FFF0B8',stroke:'#3B3957','stroke-width':1.4},g);E('path',{d:'M-7 -78 L0 -84 L7 -78Z',fill:'#3B3957'},g);});
     /* لوحتا الملحق: المخارج والصفات */
-    [['sifat','الصفات','#C9EED7',478],['makharij','المخارج','#CDE9F8',520]].forEach(function(d){
-      var y=d[3],k=scK(y),w=scW(y),cx=scCx(y),sc=.86+.14*k,pw=112*sc,ph=36*sc,px=cx+(w/2+16+pw/2);
+    [['sifat','الصفات','#C9EED7',752-11*22.5,-1],['makharij','المخارج','#CDE9F8',752-10*22.5,1]].forEach(function(d){
+      var y=d[3],k=scK(y),w=scW(y),cx=scCx(y),sc=.86+.14*k,pw=112*sc,ph=36*sc,px=cx+d[4]*(w/2+16+pw/2);
       var g=E('g',{'class':'rs rs-appx',tabindex:0,role:'link','aria-label':'باب '+d[1]});
       E('ellipse',{cx:px,cy:y,rx:14*sc,ry:4*sc,fill:'#4A3F66',opacity:.25},g);
       E('rect',{x:px-2*sc,y:y-34*sc,width:4*sc,height:34*sc,fill:'#4C4A66'},g);
@@ -2676,7 +2689,26 @@ body.bank-open{overflow:hidden}
         {t:'note',text:'لهذا سُمِّي الإخفاء والإدغام والإظهار في باب الميم الساكنة «شفويًّا».'}]},
       {label:'في التحفة',color:'--lav',title:'أين ستحتاجين المخارج في التحفة؟',blocks:[
         {t:'facts',items:[['الإظهار الحلقي','حروفه من الحلق، بعيدة عن مخرج النون، فتُظهر النون عندها.'],['باب الميم الساكنة','الباء والميم والواو والفاء حروف شفوية، لذلك احذري إخفاء الميم عند الواو والفاء.'],['المتجانسان','حرفان من مخرج واحد: الطاء والدال والتاء، والظاء والذال والثاء، والباء والميم.'],['المتقاربان','حرفان مخرجاهما متقاربان، مثل: اللام والراء، والقاف والكاف.']]}]}
-    ]},
+    ],quiz:[
+      {q:'كم عدد مخارج الحروف على المختار؟',o:['سبعة عشر','أربعة عشر','تسعة وعشرون'],a:0,w:'سبعة عشر مخرجًا، وهو مذهب ابن الجزري.'},
+      {q:'كم المخارج العامة؟',o:['خمسة','ثلاثة','سبعة'],a:0,w:'الجوف، والحلق، واللسان، والشفتان، والخيشوم.'},
+      {q:'كيف تعرفين مخرج الحرف؟',o:['أنطقه ساكنًا وقبله همزة متحركة','أنطقه متحركًا بالفتح','أكتبه وأنظر إليه'],a:0,w:'مثل «أَبْ»: حيث ينقطع الصوت فذلك المخرج.'},
+      {q:'من أين تخرج حروف المد؟',o:['الجوف','أقصى الحلق','الشفتين'],a:0,w:'حروف المد الثلاثة مخرجها الجوف.'},
+      {q:'الهمزة والهاء تخرجان من:',o:['أقصى الحلق','وسط الحلق','أدنى الحلق'],a:0},
+      {q:'العين والحاء تخرجان من:',o:['وسط الحلق','أقصى الحلق','أدنى الحلق'],a:0},
+      {q:'الغين والخاء تخرجان من:',o:['أدنى الحلق','وسط الحلق','أقصى اللسان'],a:0},
+      {q:'أي حرف يخرج من أقصى اللسان مع ما يحاذيه من الحنك الأعلى؟',o:['القاف','الكاف','الجيم'],a:0},
+      {q:'الجيم والشين والياء غير المدية تخرج من:',o:['وسط اللسان','طرف اللسان','أقصى اللسان'],a:0},
+      {q:'أي حرف يخرج من حافة اللسان مع الأضراس العليا؟',o:['الضاد','الظاء','اللام'],a:0},
+      {q:'الطاء والدال والتاء تخرج من:',o:['طرف اللسان مع أصول الثنايا العليا','طرف اللسان مع أطراف الثنايا العليا','الشفتين'],a:0},
+      {q:'الظاء والذال والثاء تخرج من:',o:['طرف اللسان مع أطراف الثنايا العليا','طرف اللسان مع أصول الثنايا العليا','وسط اللسان'],a:0},
+      {q:'الصاد والزاي والسين تخرج من:',o:['طرف اللسان مع ما فوق الثنايا السفلى','وسط اللسان','أدنى الحلق'],a:0},
+      {q:'الفاء تخرج من:',o:['باطن الشفة السفلى مع أطراف الثنايا العليا','الشفتين معًا','طرف اللسان'],a:0},
+      {q:'الباء والميم والواو غير المدية تخرج من:',o:['الشفتين','الجوف','الخيشوم'],a:0},
+      {q:'مخرج الغنة:',o:['الخيشوم','الجوف','أقصى الحلق'],a:0},
+      {q:'لماذا يُظهر النون عند حروف الحلق؟',o:['لبُعد مخرجها عن مخرج النون','لقرب مخرجها من النون','لأنها حروف شفوية'],a:0},
+      {q:'الطاء والتاء حرفان:',o:['متجانسان','متقاربان','مثلان'],a:0,w:'من مخرج واحد واختلفا في الصفة.'}
+     ]},
     sifat:{title:'باب الصفات',sub:'كيف يخرج الحرف؟ · سبع عشرة صفة',panels:[
       {label:'معنى الصفة',color:'--rose',title:'ما الصفة؟ ولماذا نتعلَّمها؟',blocks:[
         {t:'facts',items:[['الصفة','الكيفية التي يخرج بها الحرف عند النطق به، كالجهر والهمس.'],['فائدتها','تمييز الحروف التي تشترك في مخرج واحد، وتحسين النطق بها.'],['أقسامها','صفات لها ضد، وهي خمس أزواج. وصفات لا ضد لها، وهي سبع.']]},
@@ -2687,8 +2719,41 @@ body.bank-open{overflow:hidden}
         {t:'facts',items:[['الصفير','صوت زائد يشبه صفير الطائر: الصاد والزاي والسين.'],['القلقلة','اضطراب الحرف الساكن حتى يُسمع له نبرة قوية. حروفها: «قُطْبُ جَدٍ».'],['اللين','خروج الحرف بسهولة: الواو والياء الساكنتان المفتوح ما قبلهما، مثل: ﴿خَوْفٍ﴾، ﴿بَيْتٍ﴾.'],['الانحراف','ميل الحرف بعد خروجه: اللام والراء.'],['التكرير','ارتعاد طرف اللسان عند النطق: الراء، ويُتجنَّب المبالغة فيه.'],['التفشي','انتشار الريح في الفم: الشين.'],['الاستطالة','امتداد الصوت من أول حافة اللسان إلى آخرها: الضاد.']]}]},
       {label:'في التحفة',color:'--lav',title:'أين ستحتاجين الصفات في التحفة؟',blocks:[
         {t:'facts',items:[['المثلان','اتفقا مخرجًا وصفةً، مثل الباءين في ﴿اضْرِبْ بِعَصَاكَ﴾.'],['المتجانسان','اتفقا مخرجًا واختلفا صفةً، مثل الطاء والتاء: الطاء مطبقة مستعلية، والتاء منفتحة مستفلة.'],['المتقاربان','تقاربا مخرجًا أو صفةً، مثل اللام والراء.'],['مد اللين','مأخوذ من صفة اللين في الواو والياء الساكنتين المفتوح ما قبلهما.']]}]}
-    ]}
+    ],quiz:[
+      {q:'الصفة هي:',o:['الكيفية التي يخرج بها الحرف','مكان خروج الحرف','عدد حروف الكلمة'],a:0},
+      {q:'ما فائدة معرفة الصفات؟',o:['تمييز الحروف المشتركة في المخرج','معرفة عدد الأبيات','حفظ المتن'],a:0},
+      {q:'حروف الهمس مجموعة في:',o:['فَحَثَّهُ شَخْصٌ سَكَتْ','أَجِدْ قَطٍ بَكَتْ','قُطْبُ جَدٍ'],a:0},
+      {q:'حروف الشدة مجموعة في:',o:['أَجِدْ قَطٍ بَكَتْ','لِنْ عُمَرْ','فِرَّ مِنْ لُبِّ'],a:0},
+      {q:'حروف التوسط مجموعة في:',o:['لِنْ عُمَرْ','قُطْبُ جَدٍ','خُصَّ ضَغْطٍ قِظْ'],a:0},
+      {q:'حروف الاستعلاء مجموعة في:',o:['خُصَّ ضَغْطٍ قِظْ','فَحَثَّهُ شَخْصٌ سَكَتْ','لِنْ عُمَرْ'],a:0},
+      {q:'كم حروف الإطباق؟',o:['أربعة','سبعة','ثلاثة'],a:0,w:'الصاد والضاد والطاء والظاء.'},
+      {q:'حروف الإذلاق مجموعة في:',o:['فِرَّ مِنْ لُبِّ','قُطْبُ جَدٍ','أَجِدْ قَطٍ بَكَتْ'],a:0},
+      {q:'حروف القلقلة مجموعة في:',o:['قُطْبُ جَدٍ','لِنْ عُمَرْ','خُصَّ ضَغْطٍ قِظْ'],a:0},
+      {q:'حروف الصفير:',o:['الصاد والزاي والسين','الشين والضاد','اللام والراء'],a:0},
+      {q:'حرف التفشي:',o:['الشين','الضاد','الراء'],a:0},
+      {q:'حرف الاستطالة:',o:['الضاد','الظاء','الشين'],a:0},
+      {q:'حرف التكرير:',o:['الراء','اللام','النون'],a:0,w:'ويُتجنَّب المبالغة فيه.'},
+      {q:'حرفا الانحراف:',o:['اللام والراء','الواو والياء','الصاد والسين'],a:0},
+      {q:'اللين في:',o:['الواو والياء الساكنتين المفتوح ما قبلهما','الألف المفتوح ما قبلها','الهمزة الساكنة'],a:0},
+      {q:'الهمس يعني:',o:['جريان النفس','انحباس النفس','انحباس الصوت'],a:0},
+      {q:'الشدة تعني:',o:['انحباس الصوت','جريان الصوت','جريان النفس'],a:0},
+      {q:'المتجانسان حرفان:',o:['اتفقا مخرجًا واختلفا صفةً','اتفقا مخرجًا وصفةً','تقاربا مخرجًا'],a:0}
+     ]}
   };
+  var GMAP={noon:['tahwila','تحويلة القضبان'],tashdid:['ghunna','عربات الغُنَّة'],mim:['ishara','إشارة الميم'],lam:['haqaib','فرز الحقائب'],mithlain:['rabt','ربط العربات'],madd:['addad','عدَّاد المد'],hamz:['addad','عدَّاد المد'],lazim:['tadhkira','تذكرة المد اللازم'],khatima:['rihla','الرحلة الكبرى']};
+  var GMODES=[['mc','🎯','اختيار من متعدد','أسئلة مع التعليل'],['tf','⚡','صح أم خطأ','سباق سريع بمؤقت'],['cards','🃏','بطاقات مقلوبة','طابقي السؤال بجوابه'],['order','🧩','رتِّبي البيت','رتِّبي كلمات الشطر'],['blank','✏️','أكملي الكلمة','الكلمة الناقصة في البيت'],['sort','🗂️','صنِّفي الأمثلة','كل مثال تحت حكمه']];
+  var SORTOK={noon:1,mim:1,lam:1,mithlain:1,hamz:1,lazim:1,tashdid:1};
+  function renderGames(boxId,key,appx){
+    var box=document.getElementById(boxId);if(!box)return;box.innerHTML='';
+    var g=GMAP[key];
+    if(g){var a=el('a','gm-tile star');a.href='games/'+g[0]+'.html';a.appendChild(el('i',null,'🚂'));a.appendChild(el('b',null,g[1]));a.appendChild(el('small',null,'لعبة القطار الخاصة بهذه المحطة'));box.appendChild(a);}
+    GMODES.forEach(function(m){
+      if(appx&&(m[0]==='order'||m[0]==='blank'||m[0]==='sort'))return;
+      if(m[0]==='sort'&&!SORTOK[key])return;
+      var b=el('button','gm-tile');b.type='button';b.appendChild(el('i',null,m[1]));b.appendChild(el('b',null,m[2]));b.appendChild(el('small',null,m[3]));
+      b.addEventListener('click',function(){if(window.__playBank)window.__playBank(key,m[0]);});box.appendChild(b);});
+  }
+  window.__APPX=APPX;
   var axView=document.getElementById('appxView'),axBody=document.getElementById('axBody'),axBuilt={};
   function buildAppx(id){
     var a=APPX[id];if(axBuilt[id])return axBuilt[id];
@@ -2707,6 +2772,7 @@ body.bank-open{overflow:hidden}
     home.hidden=true;stView.hidden=true;axView.hidden=false;
     Object.keys(axBuilt).forEach(function(k){axBuilt[k].hidden=true;});
     buildAppx(id).hidden=false;
+    renderGames('axGames',id,true);
     document.getElementById('axTitle').textContent=APPX[id].title;document.getElementById('axSub').textContent=APPX[id].sub;
     window.scrollTo(0,0);
   }
@@ -2912,7 +2978,7 @@ body.bank-open{overflow:hidden}
     lazim:'ما نوع المد اللازم في «%»؟',
     tashdid:'ما الحرف المشدد في «%»؟'
   };
-  function stData(key){for(var i=0;i<ST.length;i++)if(ST[i].id===key)return ST[i];return null;}
+  function stData(key){for(var i=0;i<ST.length;i++)if(ST[i].id===key)return ST[i];var A=window.__APPX;return A&&A[key]?A[key]:null;}
   function cardsOf(sd){var c=[];((sd&&sd.panels)||[]).forEach(function(p){(p.blocks||[]).forEach(function(b){if(b.t==='cards')b.items.forEach(function(x){c.push(x);});});});return c;}
   function versesOf(sd){var r=[];((sd&&sd.panels)||[]).forEach(function(p){(p.blocks||[]).forEach(function(b){if(b.t==='verses')for(var n=b.from;n<=b.to;n++)if(r.indexOf(n)<0)r.push(n);});});return r;}
   function bankFor(key){
@@ -2971,9 +3037,9 @@ body.bank-open{overflow:hidden}
     var ov=E('div');ov.id='bankView';ov.hidden=true;ov.setAttribute('role','dialog');ov.setAttribute('aria-label','بنك الأسئلة');document.body.appendChild(ov);
     var wrap=E('div','bk-wrap');ov.appendChild(wrap);
     var sel={},N=10,tmr=null;keys.forEach(function(k){sel[k]=true;});
-    function selKeys(){return keys.filter(function(k){return sel[k];});}
+    var FORCE=null;function selKeys(){return FORCE||keys.filter(function(k){return sel[k];});}
     function open(k){if(typeof k==='string'&&keys.indexOf(k)>-1){keys.forEach(function(x){sel[x]=(x===k);});}else if(typeof k==='string'&&k==='all'){keys.forEach(function(x){sel[x]=true;});}ov.hidden=false;document.body.classList.add('bank-open');setup();try{history.pushState({bank:1},'');}catch(e){}}
-    function close(pop){clearTimeout(tmr);ov.hidden=true;document.body.classList.remove('bank-open');if(!pop&&history.state&&history.state.bank){try{history.back();}catch(e){}}}
+    function close(pop){FORCE=null;clearTimeout(tmr);ov.hidden=true;document.body.classList.remove('bank-open');if(!pop&&history.state&&history.state.bank){try{history.back();}catch(e){}}}
     window.addEventListener('popstate',function(){if(!ov.hidden)close(true);});
     bn.addEventListener('click',open);window.__openBank=function(k){open(k||'all');};document.addEventListener('click',function(e){var t=e.target.closest&&e.target.closest('a[href="#bank"]');if(t){e.preventDefault();var id=location.hash.slice(1);open(t.hasAttribute('data-here')&&keys.indexOf(id)>-1?id:'all');}});if(location.hash==='#bank'){try{history.replaceState(null,'',location.pathname+location.search);}catch(e){}setTimeout(open,0);}
     function top(fn,label){
@@ -2995,7 +3061,7 @@ body.bank-open{overflow:hidden}
 
     /* ===== الشاشة الرئيسية للبنك ===== */
     function setup(){
-      clearTimeout(tmr);wrap.innerHTML='';wrap.appendChild(top());ov.scrollTop=0;
+      FORCE=null;clearTimeout(tmr);wrap.innerHTML='';wrap.appendChild(top());ov.scrollTop=0;
       wrap.appendChild(E('h2','bk-title','بنك الأسئلة'));
       var c=E('div','bk-card');
       c.appendChild(E('h3','bk-h','١ · اختاري المحطات'));
@@ -3020,6 +3086,7 @@ body.bank-open{overflow:hidden}
       c.appendChild(g);wrap.appendChild(c);
     }
 
+    window.__playBank=function(k,mode){var F={cards:flipGame,tf:tfGame,order:ordGame,blank:clzGame,sort:clsGame,mc:function(){mcGame();}}[mode];if(!F)return;ov.hidden=false;document.body.classList.add('bank-open');try{history.pushState({bank:1},'');}catch(e){}FORCE=[k];F();};
     /* ===== ١) بطاقات مقلوبة ===== */
     function flipGame(){
       var pool=itemPool(selKeys()),src=[],sq={},sa={};
