@@ -2516,6 +2516,23 @@ body.bank-open{overflow:hidden}
     [[96,500],[304,500]].forEach(function(c){var g=E('g',{transform:'translate('+c[0]+' '+c[1]+')'});
       E('ellipse',{cx:0,cy:0,rx:9,ry:2.5,fill:'#4A3F66',opacity:.25},g);E('rect',{x:-2,y:-62,width:4,height:62,fill:'#4C4A66'},g);E('rect',{x:-5,y:-6,width:10,height:6,rx:1,fill:'#3B3957'},g);
       E('circle',{cx:0,cy:-68,r:14,fill:'url(#rGlow)'},g);E('path',{d:'M-6 -66 L-4 -78 H4 L6 -66Z',fill:'#FFF0B8',stroke:'#3B3957','stroke-width':1.4},g);E('path',{d:'M-7 -78 L0 -84 L7 -78Z',fill:'#3B3957'},g);});
+    /* لوحتا الملحق: المخارج والصفات */
+    [['sifat','الصفات','#C9EED7',478],['makharij','المخارج','#CDE9F8',520]].forEach(function(d){
+      var y=d[3],k=scK(y),w=scW(y),cx=scCx(y),sc=.86+.14*k,pw=112*sc,ph=36*sc,px=cx+(w/2+16+pw/2);
+      var g=E('g',{'class':'rs rs-appx',tabindex:0,role:'link','aria-label':'باب '+d[1]});
+      E('ellipse',{cx:px,cy:y,rx:14*sc,ry:4*sc,fill:'#4A3F66',opacity:.25},g);
+      E('rect',{x:px-2*sc,y:y-34*sc,width:4*sc,height:34*sc,fill:'#4C4A66'},g);
+      E('rect',{x:px-pw/2+3,y:y-34*sc-ph+3,width:pw,height:ph,rx:9*sc,fill:'#4A3F66',opacity:.22},g);
+      var pl=E('g',{'class':'r-pl'},g);
+      E('rect',{x:px-pw/2,y:y-34*sc-ph,width:pw,height:ph,rx:9*sc,fill:d[2],stroke:'#3A3866','stroke-width':2*sc},pl);
+      E('rect',{x:px-pw/2+3*sc,y:y-34*sc-ph+3*sc,width:pw-6*sc,height:ph-6*sc,rx:7*sc,fill:'none',stroke:'#fff','stroke-opacity':.75,'stroke-width':1.1*sc},pl);
+      var cy=y-34*sc-ph/2;
+      E('circle',{cx:px+pw/2-17*sc,cy:cy,r:10.5*sc,fill:'#3A3866'},pl);
+      var st=E('text',{x:px+pw/2-17*sc,y:cy+4.2*sc,'class':'r-nt','font-size':11*sc},pl);st.textContent='✦';
+      var nm=E('text',{x:px-8*sc,y:cy+4*sc,'class':'r-nm','font-size':11.3*sc},pl);nm.textContent='باب '+d[1];
+      function go(){location.hash=d[0];}
+      g.addEventListener('click',go);g.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();go();}});
+    });
     /* اللوحات على الرصيف */
     var PC=['#F9CADB','#FFF0B8','#D8CEF6','#FFD9BD','#CDE9F8','#C9EED7'];
     var order=[];for(var m=0;m<10;m++){order.push(m);}
@@ -2558,24 +2575,6 @@ body.bank-open{overflow:hidden}
       function go(){if(window.__openBank)window.__openBank();}
       g.addEventListener('click',go);g.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();go();}});
     })();
-    /* لوحتا الملحق: المخارج والصفات */
-    [['makharij','المخارج','#CDE9F8',786],['sifat','الصفات','#C9EED7',842]].forEach(function(d){
-      var y=d[3],k=scK(y),w=scW(y),cx=scCx(y),sc=.9+.14*k,pw=118*sc,ph=36*sc,px=Math.min(400-pw/2-8,cx+(w/2+14+pw/2));
-      var g=E('g',{'class':'rs rs-appx',tabindex:0,role:'link','aria-label':'باب '+d[1]});
-      E('ellipse',{cx:px,cy:y,rx:14*sc,ry:4*sc,fill:'#4A3F66',opacity:.25},g);
-      E('rect',{x:px-2*sc,y:y-26*sc,width:4*sc,height:26*sc,fill:'#4C4A66'},g);
-      E('rect',{x:px-pw/2+3,y:y-26*sc-ph+3,width:pw,height:ph,rx:9*sc,fill:'#4A3F66',opacity:.22},g);
-      var pl=E('g',{'class':'r-pl'},g);
-      E('rect',{x:px-pw/2,y:y-26*sc-ph,width:pw,height:ph,rx:9*sc,fill:d[2],stroke:'#3A3866','stroke-width':2*sc},pl);
-      E('rect',{x:px-pw/2+3*sc,y:y-26*sc-ph+3*sc,width:pw-6*sc,height:ph-6*sc,rx:7*sc,fill:'none',stroke:'#fff','stroke-opacity':.75,'stroke-width':1.1*sc},pl);
-      var cy=y-26*sc-ph/2;
-      E('circle',{cx:px+pw/2-17*sc,cy:cy,r:10.5*sc,fill:'#3A3866'},pl);
-      var st=E('text',{x:px+pw/2-17*sc,y:cy+4.2*sc,'class':'r-nt','font-size':11*sc},pl);st.textContent='✦';
-      var nm=E('text',{x:px-8*sc,y:cy+4*sc,'class':'r-nm','font-size':11.3*sc},pl);nm.textContent='باب '+d[1];
-      function go(){location.hash=d[0];}
-      g.addEventListener('click',go);g.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();go();}});
-      setTimeout(function(){if(g.parentNode)g.parentNode.appendChild(g);},0);
-    });
     /* القطار (منظر أمامي) */
     scTrain=E('g',{'class':'r-train',role:'img','aria-label':'القطار. انقري ليعيد دخول المحطة'});scTrain.style.cursor='pointer';
     scTrain.addEventListener('click',function(){if(busy)return;var nx=nextIdx();scPlace(1000);scTravel(1000,scSt[nx]);});
