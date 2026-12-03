@@ -145,18 +145,18 @@ GAME.next=function(){if(S.i>=S.n)return finish(lit());var d=Q[S.i],m=M[d[1]],st=
  var fb=E('div','fb','المسي المنطقة في الخريطة');st.appendChild(fb);var step=1;
  [].forEach.call(sc.querySelectorAll('.zn'),function(p){p.addEventListener('click',function(){if(step!==1)return;var ok=p.getAttribute('data-z')===m.z;
   gain(ok,p.getBoundingClientRect?sc:null);p.classList.add(ok?'ok':'no');if(!ok)sc.querySelector('[data-z="'+m.z+'"]').classList.add('ok');
-  fb.className='fb '+(ok?'good':'bad');fb.innerHTML=(ok?'صحيح، ':'المنطقة الصحيحة: ')+'<b>'+Z[m.z].n+'</b>. والآن حدِّدي المخرج:';step=2;stage2();});});
- function stage2(){var opts=M.filter(function(x){return x.z===m.z;});if(opts.length<2){fin(true,null);return;}
+  fb.className='fb '+(ok?'good':'bad');fb.innerHTML=(ok?'صحيح، ':'المنطقة الصحيحة: ')+'<b>'+Z[m.z].n+'</b>. والآن حدِّدي المخرج:';step=2;stage2(ok);});});
+ function stage2(z1){var opts=M.filter(function(x){return x.z===m.z;});if(opts.length<2){fin(z1,null);return;}
   if(opts.length>4){var o=[m].concat(pick(opts.filter(function(x){return x!==m;}),3));opts=shuffle(o);}
   var o=E('div','opts');o.style.gridTemplateColumns='1fr';opts.forEach(function(x){var b=E('button','opt',x.n);b.style.fontSize='.9rem';b.onclick=function(){if(o.dataset.d)return;o.dataset.d=1;var ok=x===m;b.classList.add(ok?'ok':'no');
    if(!ok)[].forEach.call(o.children,function(y,k){if(opts[k]===m)y.classList.add('ok');});gain(ok,b);fin(ok,o);};o.appendChild(b);});st.appendChild(o);}
  function fin(ok,o){if(ok){done[d[1]]=1;paint(sc);}
   fb.className='fb '+(ok?'good':'bad');fb.innerHTML=(ok?'أحسنتِ! ':'المخرج الصحيح: ')+'<b>'+m.n+'</b>، وحروفه: '+m.l.join(' ')+'.';
-  if(!o){S.right++;S.score+=10;hud();}
+  if(!o&&ok){S.right++;S.score+=10;hud();}
   var nx=E('button','nx',S.i+1>=S.n?'النتيجة':'التالي ‹');nx.onclick=function(){S.i++;hud();GAME.next();};st.appendChild(nx);nx.scrollIntoView({behavior:'smooth',block:'nearest'});}
 };
 function paint(sc){var cz={};Object.keys(done).forEach(function(i){cz[M[i].z]=(cz[M[i].z]||0)+1;});
- [].forEach.call(sc.querySelectorAll('.zn'),function(p){var z=p.getAttribute('data-z'),tot=M.filter(function(x){return x.z===z;}).length,f=(cz[z]||0)/tot;p.style.fill=Z[z].c;p.style.fillOpacity=(.18+.7*f).toFixed(2);});}
+ [].forEach.call(sc.querySelectorAll('.zn'),function(p){var z=p.getAttribute('data-z'),tot=M.filter(function(x){return x.z===z;}).length||1,f=(cz[z]||0)/tot;p.style.fill=Z[z].c;p.style.fillOpacity=(.18+.7*f).toFixed(2);});}
 function lit(){var n=Object.keys(done).length;return '<p>أضأتِ '+ar(n)+' من '+ar(M.length)+' مخرجًا في الخريطة 🌸</p>';}
 
 boot();</script></body></html>
