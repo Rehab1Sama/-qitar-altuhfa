@@ -111,7 +111,7 @@ function render(){
   var hd=H('<div class="hd"><span class="logo"></span><div><h1>لوحة المعلمة</h1><small>قطار التحفة</small></div><span class="sp"></span><button class="btn sec" id="rf">تحديث ↻</button></div>');
   hd.querySelector('#rf').onclick=function(){load().then(render);};w.appendChild(hd);
   var tabs=E('div','tabs');[['over','نظرة عامة'],['girls','البنات'],['hw','الواجبات'],['qs','الأسئلة الصعبة'],['set','الإعدادات']].forEach(function(t){
-    var b=E('button','tab',t[1]);b.setAttribute('aria-selected',TAB===t[0]);b.onclick=function(){TAB=t[0];render();};tabs.appendChild(b);});
+    var b=E('button','tab',t[1]+(t[0]==='girls'&&(DATA.pending||[]).length?' ('+ar(DATA.pending.length)+')':''));b.setAttribute('aria-selected',TAB===t[0]);b.onclick=function(){TAB=t[0];render();};tabs.appendChild(b);});
   w.appendChild(tabs);
   var V={over:vOver,girls:vGirls,hw:vHw,qs:vQs,set:vSet}[TAB];V(w);
 }
@@ -122,6 +122,7 @@ function vOver(w){
   var ans=S.reduce(function(a,s){return a+s.answered;},0),cor=S.reduce(function(a,s){return a+s.correct;},0),stp=S.reduce(function(a,s){return a+s.stamped;},0);
   var g=E('div','grid');
   [['k1',ar(S.length),'بنتًا مسجّلة'],['k2',ar(act),'نشطة هذا الأسبوع'],['k3',ans?ar(pct(cor,ans))+'٪':'—','نسبة الإصابة'],['k4',ar(stp),'محطة مختومة']].forEach(function(k){g.appendChild(H('<div class="kpi '+k[0]+'"><b>'+k[1]+'</b><span>'+k[2]+'</span></div>'));});
+  if((DATA.pending||[]).length){var pb=H('<button class="card" style="width:100%;text-align:right;border:2px solid #C9A24B;background:#FFF6DF;cursor:pointer;font:inherit"><b>🌸 '+ar(DATA.pending.length)+' طلب تسجيل جديد</b> <span class="muted">· اضغطي للمراجعة</span></button>');pb.onclick=function(){TAB='girls';render();};w.appendChild(pb);}
   var c0=E('div','card');c0.appendChild(g);w.appendChild(c0);
   var lv={};S.forEach(function(s){var l=level(s)[0];lv[l]=(lv[l]||0)+1;});
   var c1=E('div','card');c1.appendChild(E('h2',null,'مستوى البنات'));
@@ -144,7 +145,29 @@ function girlRow(s){
   var r=H('<button class="row"><div class="ring" style="--p:'+(p||0)+';--c:'+colorFor(p)+'">'+(p==null?'—':ar(p)+'٪')+'</div><div class="nm"><b>'+esc(s.name)+'</b><small>'+(s.circle?esc(s.circle)+' · ':'')+'ختمت '+ar(s.stamped)+' من ١٠ · '+ago(s.last_seen)+'</small></div><span class="pill '+lv[1]+'">'+lv[0]+'</span></button>');
   r.onclick=function(){openGirl(s);};return r;
 }
+function vPending(w){
+  var P=DATA.pending||[];
+  var c=E('div','card');c.appendChild(E('h2',null,'طلبات التسجيل ('+ar(P.length)+')'));
+  var tg=H('<label style="display:flex;align-items:center;gap:8px;font-size:.92rem;margin-bottom:8px"><input type="checkbox"> التسجيل مفتوح للبنات</label>');
+  var cb=tg.querySelector('input');cb.checked=DATA.reg_open!==false;
+  cb.onchange=function(){rpc('admin_reg_open',{p_token:TOK,p_open:cb.checked}).then(function(){DATA.reg_open=cb.checked;toast(cb.checked?'فُتح التسجيل':'أُغلق التسجيل');}).catch(function(){toast('تعذّر الحفظ');cb.checked=!cb.checked;});};
+  c.appendChild(tg);
+  if(!P.length){c.appendChild(E('p','muted','لا توجد طلبات جديدة.'));w.appendChild(c);return;}
+  var l=E('div','lst');
+  P.forEach(function(g){
+    var wa=String(g.phone||'').replace(/[^0-9]/g,'');
+    var r=H('<div class="row" style="cursor:default;flex-wrap:wrap;gap:8px"><div class="nm" style="flex:1 1 160px"><b>'+esc(g.name)+'</b><small dir="ltr" style="display:block;text-align:right">'+esc(g.phone||'')+(wa?' · <a href="https://wa.me/'+wa+'" target="_blank" rel="noopener">واتساب</a>':'')+'</small><small>'+ago(g.created_at)+'</small></div><div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap"><input class="in" placeholder="الحلقة (اختياري)" list="cl2" style="width:130px"><button class="btn">قبول</button><button class="btn warn">رفض</button></div></div>');
+    var bs=r.querySelectorAll('button'),ci=r.querySelector('input');
+    function act(ok){if(!ok&&!confirm('رفض طلب «'+g.name+'» وحذفه؟'))return;bs[0].disabled=bs[1].disabled=true;
+      rpc('admin_approve',{p_token:TOK,p_id:g.id,p_ok:ok,p_circle:ci.value}).then(function(){toast(ok?'تم قبول «'+g.name+'»':'تم رفض الطلب');load().then(render);}).catch(function(){toast('تعذّر الحفظ');bs[0].disabled=bs[1].disabled=false;});}
+    bs[0].onclick=function(){act(true);};bs[1].onclick=function(){act(false);};
+    l.appendChild(r);
+  });
+  var dl=E('datalist');dl.id='cl2';DATA.circles.forEach(function(x){var o=E('option');o.value=x;dl.appendChild(o);});c.appendChild(dl);
+  c.appendChild(l);w.appendChild(c);
+}
 function vGirls(w){
+  vPending(w);
   var c=E('div','card');c.appendChild(E('h2',null,'إضافة بنت'));
   var f=H('<form class="f"><label>الاسم<input class="in" name="n" required placeholder="مثل: مريم أحمد"></label><label>الحلقة (اختياري)<input class="in" name="c" list="cl"></label><label>الرمز السري (٤ أرقام)<div style="display:flex;gap:6px"><input class="in" name="p" inputmode="numeric" pattern="[0-9]{4,8}" required><button type="button" class="btn sec" id="gen">توليد</button></div></label><button class="btn">إضافة</button></form>');
   var dl=E('datalist');dl.id='cl';DATA.circles.forEach(function(x){var o=E('option');o.value=x;dl.appendChild(o);});f.appendChild(dl);

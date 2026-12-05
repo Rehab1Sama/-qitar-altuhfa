@@ -3389,6 +3389,9 @@ body.bank-open{overflow:hidden}
 .cl-go{font-family:var(--font-display);font-weight:700;font-size:1.2rem;color:#FFFDF8;background:#3A3866;border:0;border-radius:999px;padding:12px;cursor:pointer}
 .cl-go:disabled{opacity:.6}
 .cl-err{min-height:1.4em;color:#B4552F;font-weight:700;font-size:.92rem}
+.cl-sw{font:inherit;font-size:.95rem;color:#3A3866;background:none;border:0;cursor:pointer;text-decoration:underline;text-underline-offset:5px;text-decoration-color:#C9A24B;padding:2px}
+.cl-ok{background:#E2F4E9;color:#2E6B47;border-radius:16px;padding:12px;line-height:1.8;font-weight:600}
+.cl-lbl{font-size:.82rem;color:#66658C;text-align:right;margin-bottom:-8px}
 .cl-bar{position:absolute;top:calc(8px + env(safe-area-inset-top,0px));left:10px;z-index:60;display:flex;gap:6px}
 body.cl-on .topbar .logo-sm{visibility:hidden}
 body.cl-on #home .homehead{padding-top:46px}
@@ -3429,11 +3432,27 @@ html.fs1{font-size:112%}html.fs2{font-size:125%}
   <form class="cl-card" id="clForm" autocomplete="off">
     <span class="cl-logo" aria-hidden="true"></span>
     <h1>قطار التحفة</h1>
-    <p>اكتبي اسمكِ والرمز السري الذي أعطتكِ إياه معلمتكِ</p>
-    <input class="cl-in" id="clName" placeholder="الاسم" required autocomplete="username">
+    <p>اكتبي اسمكِ ورمزكِ السري</p>
+    <input class="cl-in" id="clName" placeholder="الاسم الثلاثي" required autocomplete="username">
     <input class="cl-in cl-pin" id="clPin" placeholder="••••" inputmode="numeric" pattern="[0-9]*" maxlength="8" required autocomplete="current-password">
     <div class="cl-err" id="clErr" aria-live="polite"></div>
     <button class="cl-go" id="clGo" type="submit">ادخلي ‹</button>
+    <button class="cl-sw" id="clToReg" type="button">جديدة في الدورة؟ سجِّلي هنا</button>
+  </form>
+  <form class="cl-card" id="clReg" autocomplete="off" hidden>
+    <span class="cl-logo" aria-hidden="true"></span>
+    <h1>تسجيل جديد</h1>
+    <p>بعد التسجيل تراجع المعلمة طلبكِ، ثم تدخلين باسمكِ ورمزكِ</p>
+    <div class="cl-lbl">الاسم الثلاثي</div>
+    <input class="cl-in" id="rgName" placeholder="مثل: مريم أحمد علي" required>
+    <div class="cl-lbl">رقم الواتساب</div>
+    <input class="cl-in" id="rgPhone" placeholder="+966…" inputmode="tel" dir="ltr" required>
+    <div class="cl-lbl">اختاري رمزًا سريًّا من ٤ أرقام، واحفظيه</div>
+    <input class="cl-in cl-pin" id="rgPin" placeholder="••••" inputmode="numeric" pattern="[0-9]*" maxlength="8" required>
+    <input class="cl-in cl-pin" id="rgPin2" placeholder="أعيدي الرمز" inputmode="numeric" pattern="[0-9]*" maxlength="8" required>
+    <div class="cl-err" id="rgErr" aria-live="polite"></div>
+    <button class="cl-go" id="rgGo" type="submit">أرسلي التسجيل ‹</button>
+    <button class="cl-sw" id="clToLog" type="button">عندي حساب، أريد الدخول</button>
   </form>
 </div>
 <div class="hw-ov" id="hwOv" hidden role="dialog" aria-label="واجباتي"><div class="hw-wrap" id="hwWrap"></div></div>
@@ -3465,11 +3484,31 @@ html.fs1{font-size:112%}html.fs2{font-size:125%}
   form.addEventListener('submit',function(e){
     e.preventDefault();err.textContent='';go.disabled=true;go.textContent='لحظة…';
     rpc('student_login',{p_name:document.getElementById('clName').value,p_pin:document.getElementById('clPin').value}).then(function(r){
-      if(!r.ok){err.textContent='الاسم أو الرمز غير صحيح';return;}
+      if(!r.ok){err.textContent=r.error==='PENDING'?'تسجيلكِ وصل، وينتظر موافقة المعلمة 🌸':r.error==='OFF'?'حسابكِ موقوف، تواصلي مع المعلمة':'الاسم أو الرمز غير صحيح';return;}
       tok=r.token;me=r.name;ls('qitar-token',tok);ls('qitar-name',me);ls(window.__qitarStampsKey,'{}');
       ov.hidden=true;bar.hidden=false;setMe();sync();
     }).catch(function(x){err.textContent=/LOCKED/.test(x.message)?'محاولات كثيرة، انتظري ربع ساعة ثم حاولي':'تعذّر الاتصال، تأكدي من الإنترنت';})
     .then(function(){go.disabled=false;go.textContent='ادخلي ‹';});
+  });
+  /* ===== التسجيل الذاتي ===== */
+  var rg=document.getElementById('clReg'),rgErr=document.getElementById('rgErr'),rgGo=document.getElementById('rgGo');
+  function digits(t){return String(t||'').replace(/[٠-٩]/g,function(d){return '٠١٢٣٤٥٦٧٨٩'.indexOf(d);});}
+  document.getElementById('clToReg').onclick=function(){form.hidden=true;rg.hidden=false;rgErr.textContent='';
+    rpc('reg_status',{}).then(function(r){if(!r.open){rgErr.textContent='التسجيل مغلق حاليًا';rgGo.disabled=true;}}).catch(function(){});
+    setTimeout(function(){document.getElementById('rgName').focus();},50);};
+  document.getElementById('clToLog').onclick=function(){rg.hidden=true;form.hidden=false;};
+  rg.addEventListener('submit',function(e){
+    e.preventDefault();rgErr.textContent='';
+    var n=document.getElementById('rgName').value.trim().replace(/\s+/g,' '),ph=digits(document.getElementById('rgPhone').value),p1=digits(document.getElementById('rgPin').value),p2=digits(document.getElementById('rgPin2').value);
+    if(n.split(' ').length<3){rgErr.textContent='اكتبي اسمكِ الثلاثي';return;}
+    if(!/^[0-9]{4,8}$/.test(p1)){rgErr.textContent='الرمز من ٤ أرقام';return;}
+    if(p1!==p2){rgErr.textContent='الرمزان غير متطابقين';return;}
+    rgGo.disabled=true;rgGo.textContent='لحظة…';
+    rpc('student_register',{p_name:n,p_pin:p1,p_phone:ph}).then(function(r){
+      if(!r.ok){rgErr.textContent={DUP:'هذا الاسم مسجَّل من قبل، جرِّبي الدخول',NAME:'اكتبي اسمكِ الثلاثي',PIN:'الرمز من ٤ أرقام',PHONE:'اكتبي رقم الواتساب صحيحًا',CLOSED:'التسجيل مغلق حاليًا'}[r.error]||'تعذَّر التسجيل';return;}
+      rg.innerHTML='<span class="cl-logo" aria-hidden="true"></span><h1>وصل تسجيلكِ 🌸</h1><div class="cl-ok">أهلًا بكِ في قطار التحفة يا '+n.split(' ')[0].replace(/[<>&"]/g,'')+'<br>ستراجع المعلمة طلبكِ، وبعد الموافقة تدخلين باسمكِ ورمزكِ.</div><button class="cl-go" type="button" onclick="location.reload()">رجوع لصفحة الدخول</button>';
+    }).catch(function(x){rgErr.textContent=/LOCKED/.test(x.message)?'ضغط كبير على التسجيل، حاولي بعد ربع ساعة':'تعذَّر الاتصال، تأكدي من الإنترنت';})
+    .then(function(){rgGo.disabled=false;rgGo.textContent='أرسلي التسجيل ‹';});
   });
   /* ===== طابور الإرسال (يعمل بلا إنترنت) ===== */
   function queue(){try{return JSON.parse(ls('qitar-queue')||'[]');}catch(e){return [];}}
