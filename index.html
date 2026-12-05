@@ -3681,7 +3681,7 @@ html.fs1{font-size:112%}html.fs2{font-size:125%}
   if(window.__qitarAudioRefresh)window.__qitarAudioRefresh();
   loadAudio();
   /* ===== البدء ===== */
-  if(!tok){showLogin();}else{setMe();updHw();sync();flush();}
+  if(!tok){showLogin();if(/[?&]reg\b/.test(location.search))document.getElementById('clToReg').click();}else{setMe();updHw();sync();flush();}
   if('serviceWorker' in navigator&&location.protocol==='https:'){navigator.serviceWorker.register('sw.js').catch(function(){});}
 })();
 </script>
