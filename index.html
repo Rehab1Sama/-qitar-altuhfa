@@ -3569,7 +3569,7 @@ html.fs1{font-size:112%}html.fs2{font-size:125%}
   function shuf(x){x=x.slice();for(var i=x.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=x[i];x[i]=x[j];x[j]=t;}return x;}
   function runHw(a){
     var items=[];
-    (a.custom||[]).forEach(function(c,i){var o=shuf(c.o.map(function(t,k){return {t:t,r:k===c.a};}));items.push({q:c.q,o:o.map(function(x){return x.t;}),a:o.map(function(x){return x.r;}).indexOf(true),k:'custom',key:'c'+i});});
+    (a.custom||[]).forEach(function(c,i){var o=shuf(c.o.map(function(t,k){return {t:t,r:k===c.a};}));items.push({q:c.q,o:o.map(function(x){return x.t;}),a:o.map(function(x){return x.r;}).indexOf(true),k:'custom',key:'c'+i,w:c.w});});
     if(a.stations&&a.stations.length&&window.__bankItems)window.__bankItems(a.stations,a.qcount).forEach(function(it){items.push({q:it.q,o:it.o,a:it.a,k:it.k,w:it.w});});
     items=shuf(items);var i=0,right=0,det=[];
     function q(){
