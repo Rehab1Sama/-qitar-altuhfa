@@ -3580,10 +3580,11 @@ html.fs1{font-size:112%}html.fs2{font-size:125%}
       b.addEventListener('click',function(){runHw(a);});hwWrap.appendChild(b);
     });
   }
+  function pc(s,t){var v=Math.round(s/t*1000)/10;return ar(String(v).replace('.','٫'));}
   function mk(d){try{return new Date(d).toLocaleString('ar',{timeZone:'Asia/Riyadh',weekday:'long',hour:'numeric',minute:'2-digit'});}catch(e){return '';}}
   function card(title,html){top(title,closeHw);var c=E('div','g-card');c.innerHTML=html;hwWrap.appendChild(c);return c;}
   function runExam(a){
-    if(a.score!=null)return card(a.title,'<p class="g-big">نتيجتكِ: '+ar(a.score)+' من '+ar(a.total)+'</p><p class="g-rule">وصلت إجاباتكِ إلى معلمتكِ 🌸</p>');
+    if(a.score!=null)return card(a.title,'<p class="g-big">نتيجتكِ: '+pc(a.score,a.total)+' من ١٠٠</p><p class="g-rule">وصلت إجاباتكِ إلى معلمتكِ 🌸</p>');
     if(a.state==='soon')return card(a.title,'<p class="g-rule">يفتح الاختبار '+mk(a.open_at)+' بتوقيت مكة، ويُقفل '+mk(a.close_at)+'.</p><p class="g-rule">افتحي «واجباتي» في موعده بإذن الله 🌸</p>');
     if(a.state==='closed'||!a.custom)return card(a.title,'<p class="g-rule">انتهى وقت الاختبار.</p>');
     var KEY='qitar-exam-'+a.id,ans={};try{ans=JSON.parse(ls(KEY)||'{}')||{};}catch(e){}
@@ -3619,7 +3620,7 @@ html.fs1{font-size:112%}html.fs2{font-size:125%}
       sb.addEventListener('click',function(){sb.disabled=true;sb.textContent='جارٍ التسليم…';
         rpc('submit_exam',{p_token:tok,p_assignment:a.id,p_answers:ans}).then(function(r){
           if(r.ok){a.score=r.score;a.total=r.total;a.custom=null;try{localStorage.removeItem(KEY);}catch(e){}updHw();
-            card(a.title,'<p class="g-big">نتيجتكِ: '+ar(r.score)+' من '+ar(r.total)+'</p><p class="g-rule">أحسن الله إليكِ، وصلت إجاباتكِ إلى معلمتكِ 🌸</p>');return;}
+            card(a.title,'<p class="g-big">نتيجتكِ: '+pc(r.score,r.total)+' من ١٠٠</p><p class="g-rule">أحسن الله إليكِ، وصلت إجاباتكِ إلى معلمتكِ 🌸</p>');return;}
           var m={CLOSED:'انتهى وقت الاختبار قبل التسليم.',DONE:'سبق أن سلَّمتِ هذا الاختبار.',SOON:'لم يبدأ وقت الاختبار بعد.',REQ:'بقيت أسئلة بلا إجابة.'}[r.error]||'تعذَّر التسليم، حاولي مرة أخرى.';
           msg.textContent=m;if(r.error!=='CLOSED'&&r.error!=='DONE'){sb.disabled=false;sb.textContent='تسليم الاختبار';}else sb.remove();
         }).catch(function(){msg.textContent='تعذَّر الاتصال. تأكدي من الإنترنت، فإجاباتكِ محفوظة في جوالكِ، ثم اضغطي تسليم مرة أخرى.';sb.disabled=false;sb.textContent='تسليم الاختبار';});});
