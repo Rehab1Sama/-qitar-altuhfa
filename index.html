@@ -3412,6 +3412,7 @@ body.bank-open .cl-bar{display:none}
 .hw-st{justify-self:start;font-size:.78rem;font-weight:700;border-radius:999px;padding:1px 10px;background:#FFF0B8}
 .hw-st.done{background:#C9EED7}
 .hw-st.late{background:#F9CADB}
+.cl-chip[hidden]{display:none!important}
 .g-opt.picked{background:#D8CEF6;border-color:#8a7fd0;font-weight:700}
 .ex-nav{display:flex;gap:8px;justify-content:space-between;margin-top:10px}.ex-nav .g-go{flex:1}.ex-prev{background:#fff!important;color:#3A3866!important;border:1.5px solid #DAD3E6!important}
 .g-go:disabled{opacity:.45}
@@ -3473,9 +3474,10 @@ html.fs1{font-size:112%}html.fs2{font-size:125%}
   /* ===== شريط علوي: الواجبات + حجم الخط + الحساب ===== */
   var bar=E('div','cl-bar');
   var hwB=E('button','cl-chip');hwB.type='button';hwB.innerHTML='📚 واجباتي';
+  var exB=E('button','cl-chip');exB.type='button';exB.hidden=true;exB.innerHTML='📝 الاختبار';
   var fsB=E('button','cl-chip fs-btn','أ+');fsB.type='button';fsB.setAttribute('aria-label','تكبير الخط');
   var meB=E('button','cl-chip');meB.type='button';
-  var gmB=E('a','cl-chip');gmB.href='games/';gmB.innerHTML='🚂 الألعاب';gmB.style.textDecoration='none';bar.appendChild(gmB);bar.appendChild(hwB);bar.appendChild(fsB);bar.appendChild(meB);document.body.appendChild(bar);
+  var gmB=E('a','cl-chip');gmB.href='games/';gmB.innerHTML='🚂 الألعاب';gmB.style.textDecoration='none';bar.appendChild(gmB);bar.appendChild(exB);bar.appendChild(hwB);bar.appendChild(fsB);bar.appendChild(meB);document.body.appendChild(bar);
   var fs=+(ls('qitar-fs')||0);function applyFs(){document.documentElement.classList.remove('fs1','fs2');if(fs)document.documentElement.classList.add('fs'+fs);fsB.textContent=['أ+','أ++','أ'][fs];if(window.__qitarRefit)setTimeout(window.__qitarRefit,50);}
   applyFs();fsB.addEventListener('click',function(){fs=(fs+1)%3;ls('qitar-fs',String(fs));applyFs();});
   function setMe(){document.body.classList.toggle('cl-on',!!tok);meB.innerHTML='';var d=E('span','cl-sync'+(queue().length?' off':''));meB.appendChild(d);meB.appendChild(document.createTextNode(me||''));}
@@ -3548,8 +3550,11 @@ html.fs1{font-size:112%}html.fs2{font-size:125%}
   }
   /* ===== الواجبات ===== */
   var hwOv=document.getElementById('hwOv'),hwWrap=document.getElementById('hwWrap');
-  function pending(){return ((state&&state.assignments)||[]).filter(function(a){return a.score==null;});}
-  function updHw(){var n=pending().length;hwB.innerHTML='📚 واجباتي'+(n?' <b>'+ar(n)+'</b>':'');}
+  function pending(){return ((state&&state.assignments)||[]).filter(function(a){return a.score==null&&a.kind!=='exam';});}
+  function theExam(){return ((state&&state.assignments)||[]).filter(function(a){return a.kind==='exam';})[0]||null;}
+  function updHw(){var n=pending().length;hwB.innerHTML='📚 واجباتي'+(n?' <b>'+ar(n)+'</b>':'');
+    var ex=theExam();exB.hidden=!ex;if(ex)exB.innerHTML='📝 الاختبار'+(ex.score!=null?' ✓':ex.state==='open'?' <b>!</b>':'');}
+  exB.addEventListener('click',function(){var ex=theExam();if(!ex)return;hwOv.hidden=false;document.body.style.overflow='hidden';runExam(ex);sync();});
   function closeHw(){hwOv.hidden=true;document.body.style.overflow='';}
   hwB.addEventListener('click',function(){hwOv.hidden=false;document.body.style.overflow='hidden';listHw();sync();});
   function fmtDate(d){try{return ar(new Date(d).toLocaleDateString('ar',{weekday:'long',day:'numeric',month:'long'}));}catch(e){return '';}}
@@ -3557,7 +3562,7 @@ html.fs1{font-size:112%}html.fs2{font-size:125%}
   function top(title,back){hwWrap.innerHTML='';var t=E('div','hw-top');t.appendChild(E('h2',null,title));var b=E('button','hw-back',back?'‹ رجوع':'إغلاق ✕');b.type='button';b.addEventListener('click',back||closeHw);t.appendChild(b);hwWrap.appendChild(t);}
   function listHw(){
     top('واجباتي');
-    var A=(state&&state.assignments)||[];
+    var A=((state&&state.assignments)||[]).filter(function(x){return x.kind!=='exam';});
     if(!A.length){hwWrap.appendChild(E('p','hw-empty','لا توجد واجبات الآن 🌸'));return;}
     A.forEach(function(a){
       var b=E('button','hw-item');b.type='button';b.appendChild(E('b',null,a.title));
@@ -3576,7 +3581,7 @@ html.fs1{font-size:112%}html.fs2{font-size:125%}
     });
   }
   function mk(d){try{return new Date(d).toLocaleString('ar',{timeZone:'Asia/Riyadh',weekday:'long',hour:'numeric',minute:'2-digit'});}catch(e){return '';}}
-  function card(title,html){top(title,listHw);var c=E('div','g-card');c.innerHTML=html;hwWrap.appendChild(c);return c;}
+  function card(title,html){top(title,closeHw);var c=E('div','g-card');c.innerHTML=html;hwWrap.appendChild(c);return c;}
   function runExam(a){
     if(a.score!=null)return card(a.title,'<p class="g-big">نتيجتكِ: '+ar(a.score)+' من '+ar(a.total)+'</p><p class="g-rule">وصلت إجاباتكِ إلى معلمتكِ 🌸</p>');
     if(a.state==='soon')return card(a.title,'<p class="g-rule">يفتح الاختبار '+mk(a.open_at)+' بتوقيت مكة، ويُقفل '+mk(a.close_at)+'.</p><p class="g-rule">افتحي «واجباتي» في موعده بإذن الله 🌸</p>');
@@ -3590,7 +3595,7 @@ html.fs1{font-size:112%}html.fs2{font-size:125%}
     function save(){ls(KEY,JSON.stringify(ans));}
     function intro(){var c=card(a.title,'<p class="g-rule">'+qw(items.length)+' · محاولة واحدة فقط.<br>لا يظهر الصح والخطأ أثناء الحل، وتظهر نتيجتكِ بعد التسليم.<br>يُقفل الاختبار '+mk(a.close_at)+' بتوقيت مكة.</p>');var g=E('button','g-go',Object.keys(ans).length?'أكملي الاختبار ‹':'ابدئي الاختبار ‹');g.type='button';g.addEventListener('click',q);c.appendChild(g);}
     function q(){
-      top(a.title,listHw);var c=E('div','g-card'),it=items[i];
+      top(a.title,closeHw);var c=E('div','g-card'),it=items[i];
       var done=items.filter(function(x){return ans[x.key]!=null;}).length;
       c.appendChild(E('span','g-count','السؤال '+ar(i+1)+' من '+ar(items.length)+' · أجبتِ عن '+ar(done)));
       c.appendChild(E('p','g-q',it.q));
@@ -3605,7 +3610,7 @@ html.fs1{font-size:112%}html.fs2{font-size:125%}
     }
     function review(){
       var miss=items.filter(function(x){return ans[x.key]==null;});
-      top(a.title,listHw);var c=E('div','g-card');
+      top(a.title,closeHw);var c=E('div','g-card');
       if(miss.length){c.appendChild(E('p','g-rule','بقي '+qw(miss.length)+' بلا إجابة. كل الأسئلة إجبارية.'));var g=E('button','g-go','أكملي ‹');g.type='button';g.addEventListener('click',function(){i=items.indexOf(miss[0]);q();});c.appendChild(g);hwWrap.appendChild(c);return;}
       c.appendChild(E('p','g-rule','أجبتِ عن كل الأسئلة. بعد التسليم لا يمكن التعديل.'));
       var bk=E('button','g-go ex-prev','› رجوع للأسئلة');bk.type='button';bk.addEventListener('click',function(){i=0;q();});
