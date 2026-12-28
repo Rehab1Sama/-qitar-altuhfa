@@ -3412,6 +3412,9 @@ body.bank-open .cl-bar{display:none}
 .hw-st{justify-self:start;font-size:.78rem;font-weight:700;border-radius:999px;padding:1px 10px;background:#FFF0B8}
 .hw-st.done{background:#C9EED7}
 .hw-st.late{background:#F9CADB}
+.g-opt.picked{background:#D8CEF6;border-color:#8a7fd0;font-weight:700}
+.ex-nav{display:flex;gap:8px;justify-content:space-between;margin-top:10px}.ex-nav .g-go{flex:1}.ex-prev{background:#fff!important;color:#3A3866!important;border:1.5px solid #DAD3E6!important}
+.g-go:disabled{opacity:.45}
 .hw-empty{text-align:center;color:#66658C;padding:30px 10px}
 .fs-btn{font-family:var(--font-display)}
 html.fs1{font-size:112%}html.fs2{font-size:125%}
@@ -3559,12 +3562,65 @@ html.fs1{font-size:112%}html.fs2{font-size:125%}
     A.forEach(function(a){
       var b=E('button','hw-item');b.type='button';b.appendChild(E('b',null,a.title));
       if(a.note)b.appendChild(E('small',null,a.note));
+      if(a.kind==='exam'){
+        b.appendChild(E('small',null,qw(a.ncustom||0)+' · محاولة واحدة'+(a.close_at?' · يُقفل '+mk(a.close_at)+' بتوقيت مكة':'')));
+        var stx=a.score!=null?'✓ نتيجتكِ: '+ar(a.score)+' من '+ar(a.total):a.state==='soon'?'يفتح '+mk(a.open_at)+' بتوقيت مكة':a.state==='closed'?'انتهى وقته':'مفتوح الآن';
+        b.appendChild(E('span','hw-st'+(a.score!=null?' done':a.state==='closed'?' late':''),stx));
+        b.addEventListener('click',function(){runExam(a);});hwWrap.appendChild(b);return;
+      }
       var n=(a.custom||[]).length+(a.stations&&a.stations.length?a.qcount:0);
       b.appendChild(E('small',null,qw(n)+(a.due_at?' · آخر موعد: '+fmtDate(a.due_at):'')));
       var late=a.due_at&&new Date(a.due_at)<new Date()&&a.score==null;
       b.appendChild(E('span','hw-st'+(a.score!=null?' done':late?' late':''),a.score!=null?('✓ أنجزتِه: '+ar(a.score)+' من '+ar(a.total)):late?'متأخر':'لم يُنجز بعد'));
       b.addEventListener('click',function(){runHw(a);});hwWrap.appendChild(b);
     });
+  }
+  function mk(d){try{return new Date(d).toLocaleString('ar',{timeZone:'Asia/Riyadh',weekday:'long',hour:'numeric',minute:'2-digit'});}catch(e){return '';}}
+  function card(title,html){top(title,listHw);var c=E('div','g-card');c.innerHTML=html;hwWrap.appendChild(c);return c;}
+  function runExam(a){
+    if(a.score!=null)return card(a.title,'<p class="g-big">نتيجتكِ: '+ar(a.score)+' من '+ar(a.total)+'</p><p class="g-rule">وصلت إجاباتكِ إلى معلمتكِ 🌸</p>');
+    if(a.state==='soon')return card(a.title,'<p class="g-rule">يفتح الاختبار '+mk(a.open_at)+' بتوقيت مكة، ويُقفل '+mk(a.close_at)+'.</p><p class="g-rule">افتحي «واجباتي» في موعده بإذن الله 🌸</p>');
+    if(a.state==='closed'||!a.custom)return card(a.title,'<p class="g-rule">انتهى وقت الاختبار.</p>');
+    var KEY='qitar-exam-'+a.id,ans={};try{ans=JSON.parse(ls(KEY)||'{}')||{};}catch(e){}
+    var items=a.custom.map(function(c,i){return {q:c.q,o:shuf(c.o),key:'c'+i};});
+    var seed=0;for(var z=0;z<(tok||'').length;z++)seed=(seed*31+tok.charCodeAt(z))%2147483647;
+    function rnd(){seed=(seed*16807)%2147483647;return seed/2147483647;}
+    for(var y=items.length-1;y>0;y--){var j=Math.floor(rnd()*(y+1)),t=items[y];items[y]=items[j];items[j]=t;}
+    var i=0;while(i<items.length-1&&ans[items[i].key]!=null)i++;
+    function save(){ls(KEY,JSON.stringify(ans));}
+    function intro(){var c=card(a.title,'<p class="g-rule">'+qw(items.length)+' · محاولة واحدة فقط.<br>لا يظهر الصح والخطأ أثناء الحل، وتظهر نتيجتكِ بعد التسليم.<br>يُقفل الاختبار '+mk(a.close_at)+' بتوقيت مكة.</p>');var g=E('button','g-go',Object.keys(ans).length?'أكملي الاختبار ‹':'ابدئي الاختبار ‹');g.type='button';g.addEventListener('click',q);c.appendChild(g);}
+    function q(){
+      top(a.title,listHw);var c=E('div','g-card'),it=items[i];
+      var done=items.filter(function(x){return ans[x.key]!=null;}).length;
+      c.appendChild(E('span','g-count','السؤال '+ar(i+1)+' من '+ar(items.length)+' · أجبتِ عن '+ar(done)));
+      c.appendChild(E('p','g-q',it.q));
+      var opts=E('div','g-opts');
+      it.o.forEach(function(t){var b=E('button','g-opt'+(ans[it.key]===t?' picked':''),t);b.type='button';b.addEventListener('click',function(){ans[it.key]=t;save();[].forEach.call(opts.children,function(x){x.classList.remove('picked');});b.classList.add('picked');nx.disabled=false;});opts.appendChild(b);});
+      c.appendChild(opts);
+      var row=E('div','ex-nav');
+      if(i>0){var pv=E('button','g-go ex-prev','› السابق');pv.type='button';pv.addEventListener('click',function(){i--;q();});row.appendChild(pv);}
+      var nx=E('button','g-go',i<items.length-1?'التالي ‹':'مراجعة وتسليم');nx.type='button';nx.disabled=ans[it.key]==null;
+      nx.addEventListener('click',function(){if(i<items.length-1){i++;q();}else review();});row.appendChild(nx);
+      c.appendChild(row);hwWrap.appendChild(c);
+    }
+    function review(){
+      var miss=items.filter(function(x){return ans[x.key]==null;});
+      top(a.title,listHw);var c=E('div','g-card');
+      if(miss.length){c.appendChild(E('p','g-rule','بقي '+qw(miss.length)+' بلا إجابة. كل الأسئلة إجبارية.'));var g=E('button','g-go','أكملي ‹');g.type='button';g.addEventListener('click',function(){i=items.indexOf(miss[0]);q();});c.appendChild(g);hwWrap.appendChild(c);return;}
+      c.appendChild(E('p','g-rule','أجبتِ عن كل الأسئلة. بعد التسليم لا يمكن التعديل.'));
+      var bk=E('button','g-go ex-prev','› رجوع للأسئلة');bk.type='button';bk.addEventListener('click',function(){i=0;q();});
+      var sb=E('button','g-go','تسليم الاختبار');sb.type='button';
+      var msg=E('p','g-rule');
+      sb.addEventListener('click',function(){sb.disabled=true;sb.textContent='جارٍ التسليم…';
+        rpc('submit_exam',{p_token:tok,p_assignment:a.id,p_answers:ans}).then(function(r){
+          if(r.ok){a.score=r.score;a.total=r.total;a.custom=null;try{localStorage.removeItem(KEY);}catch(e){}updHw();
+            card(a.title,'<p class="g-big">نتيجتكِ: '+ar(r.score)+' من '+ar(r.total)+'</p><p class="g-rule">أحسن الله إليكِ، وصلت إجاباتكِ إلى معلمتكِ 🌸</p>');return;}
+          var m={CLOSED:'انتهى وقت الاختبار قبل التسليم.',DONE:'سبق أن سلَّمتِ هذا الاختبار.',SOON:'لم يبدأ وقت الاختبار بعد.',REQ:'بقيت أسئلة بلا إجابة.'}[r.error]||'تعذَّر التسليم، حاولي مرة أخرى.';
+          msg.textContent=m;if(r.error!=='CLOSED'&&r.error!=='DONE'){sb.disabled=false;sb.textContent='تسليم الاختبار';}else sb.remove();
+        }).catch(function(){msg.textContent='تعذَّر الاتصال. تأكدي من الإنترنت، فإجاباتكِ محفوظة في جوالكِ، ثم اضغطي تسليم مرة أخرى.';sb.disabled=false;sb.textContent='تسليم الاختبار';});});
+      var row=E('div','ex-nav');row.appendChild(bk);row.appendChild(sb);c.appendChild(row);c.appendChild(msg);hwWrap.appendChild(c);
+    }
+    intro();
   }
   function shuf(x){x=x.slice();for(var i=x.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=x[i];x[i]=x[j];x[j]=t;}return x;}
   function runHw(a){
