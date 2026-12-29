@@ -66,6 +66,12 @@ button,input,select,textarea{font:inherit;color:inherit}
 .login .logo{justify-self:center;width:80px;height:80px}
 .err{color:var(--warn);font-weight:700;min-height:1.4em}
 .toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 18px;border-radius:999px;z-index:80;font-weight:700;box-shadow:0 10px 20px -10px #000}
+.xr{border:1.5px solid var(--line);border-radius:16px;padding:10px 12px;background:#fff;margin-bottom:8px}
+.xr .h{display:flex;align-items:center;gap:10px;cursor:pointer}.xr .h b{flex:1}
+.xr .sc{font-weight:800;font-size:1rem;min-width:54px;text-align:center}
+.xw{margin-top:8px;display:grid;gap:6px}.xw[hidden]{display:none}.xw .it{background:#FBFAFF;border-radius:12px;padding:8px 10px;font-size:.88rem;line-height:1.7}
+.xw .m{color:#9B2C47}.xw .r{color:#1E6B47}
+.xs{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:6px}.xs div{background:#F4F1FF;border-radius:14px;padding:8px;text-align:center;font-size:.78rem;color:var(--muted)}.xs b{display:block;font-size:1.25rem;color:var(--ink)}
 table{width:100%;border-collapse:collapse;font-size:.9rem}th,td{padding:8px 6px;border-bottom:1px solid var(--line);text-align:start}th{color:var(--muted);font-weight:600}
 .spark{display:flex;align-items:flex-end;gap:2px;height:40px}.spark i{flex:1;background:var(--lav);border-radius:2px 2px 0 0;min-height:2px}
 .legend{display:flex;flex-wrap:wrap;gap:10px;font-size:.8rem;color:var(--muted);margin-top:6px}
@@ -110,10 +116,10 @@ function render(){
   var w=E('div','wrap');app.appendChild(w);
   var hd=H('<div class="hd"><span class="logo"></span><div><h1>لوحة المعلمة</h1><small>قطار التحفة</small></div><span class="sp"></span><button class="btn sec" id="rf">تحديث ↻</button></div>');
   hd.querySelector('#rf').onclick=function(){load().then(render);};w.appendChild(hd);
-  var tabs=E('div','tabs');[['over','نظرة عامة'],['girls','البنات'],['hw','الواجبات'],['qs','الأسئلة الصعبة'],['set','الإعدادات']].forEach(function(t){
+  var tabs=E('div','tabs');[['over','نظرة عامة'],['girls','البنات'],['hw','الواجبات'],['exam','📝 الاختبار'],['qs','الأسئلة الصعبة'],['set','الإعدادات']].forEach(function(t){
     var b=E('button','tab',t[1]+(t[0]==='girls'&&(DATA.pending||[]).length?' ('+ar(DATA.pending.length)+')':''));b.setAttribute('aria-selected',TAB===t[0]);b.onclick=function(){TAB=t[0];render();};tabs.appendChild(b);});
   w.appendChild(tabs);
-  var V={over:vOver,girls:vGirls,hw:vHw,qs:vQs,set:vSet}[TAB];V(w);
+  var V={over:vOver,girls:vGirls,hw:vHw,exam:vExam,qs:vQs,set:vSet}[TAB];V(w);
 }
 function boot(){app.innerHTML='<div class="login"><p class="muted">جارٍ التحميل…</p></div>';load().then(render).catch(function(){render();});}
 /* ===== نظرة عامة ===== */
@@ -250,6 +256,27 @@ function openHw(a){
     var c2=E('div','card');c2.appendChild(E('h2',null,'أكثر الأسئلة خطأً في هذا الواجب'));qList(c2,d.missed);body.appendChild(c2);
     var b=E('button','btn '+(a.active?'warn':'sec'),a.active?'إخفاء الواجب عن البنات':'إظهاره مرة أخرى');b.onclick=function(){rpc('admin_toggle_assignment',{p_token:TOK,p_id:a.id,p_active:!a.active}).then(function(){document.querySelector('.modal').remove();load().then(render);});};body.appendChild(b);
   });
+}
+/* ===== الاختبار النهائي ===== */
+function vExam(w){
+  var ex=DATA.assignments.filter(function(a){return a.kind==='exam';});
+  if(!ex.length){var c0=E('div','card');c0.appendChild(E('p','muted','لا يوجد اختبار نهائي.'));w.appendChild(c0);return;}
+  ex.forEach(function(a){var c=E('div','card');c.appendChild(E('h2',null,esc(a.title)));var body=E('div','muted','جارٍ التحميل…');c.appendChild(body);w.appendChild(c);
+    rpc('admin_exam',{p_token:TOK,p_id:a.id}).then(function(d){body.className='';body.innerHTML='';
+      var done=d.rows.filter(function(r){return r.score!=null;}),pct=function(r){return Math.round(r.score/r.total*1000)/10;};
+      var pass=done.filter(function(r){return pct(r)>=95;}).length,avg=done.length?Math.round(done.reduce(function(x,r){return x+pct(r);},0)/done.length*10)/10:0;
+      body.appendChild(H('<div class="xs"><div><b>'+ar(done.length)+'</b>اختبرت</div><div><b>'+ar(d.rows.length-done.length)+'</b>لم تختبر</div><div><b>'+ar(pass)+'</b>مُجازة (٩٥٪+)</div><div><b>'+ar(avg)+'</b>المتوسط</div></div>'));
+      body.appendChild(E('p','muted','اضغطي على اسم البنت لتظهر أخطاؤها.'));
+      done.forEach(function(r){var p=pct(r),ok=p>=95;
+        var x=H('<div class="xr"><div class="h"><b>'+esc(r.name)+'</b><span class="pill '+(ok?'p-good':'p-bad')+'">'+(ok?'مُجازة':'لم تبلغ ٩٥٪')+'</span><span class="sc">'+ar(p)+'<small style="font-weight:500;color:var(--muted)"> / ١٠٠</small></span></div></div>');
+        var wl=E('div','xw');wl.hidden=true;
+        if(!r.wrong||!r.wrong.length)wl.appendChild(E('div','it','لا أخطاء، ما شاء الله 🌸'));
+        (r.wrong||[]).forEach(function(q,i){wl.appendChild(H('<div class="it"><b>'+ar(i+1)+'. '+esc(q.q)+'</b><div class="m">✗ إجابتها: '+esc(q.mine||'لم تُجب')+'</div><div class="r">✓ الصحيح: '+esc(q.right)+'</div></div>'));});
+        x.appendChild(wl);x.querySelector('.h').onclick=function(){wl.hidden=!wl.hidden;};body.appendChild(x);});
+      var miss=d.rows.filter(function(r){return r.score==null;});
+      if(miss.length){body.appendChild(E('h2',null,'لم تختبر بعد'));miss.forEach(function(r){var ph=(r.phone||'').replace(/\D/g,'').replace(/^00/,'');
+        body.appendChild(H('<div class="xr"><div class="h" style="cursor:default"><b>'+esc(r.name)+'</b>'+(ph?'<a class="pill p-new" target="_blank" href="https://wa.me/'+ph+'">واتساب</a>':'')+'</div></div>'));});}
+    }).catch(function(){body.textContent='تعذّر التحميل';});});
 }
 /* ===== الأسئلة الصعبة ===== */
 function vQs(w){var c=E('div','card');c.appendChild(E('h2',null,'الأسئلة التي تخطئ فيها البنات أكثر'));c.appendChild(E('p','muted','من البوابات وبنك الأسئلة والواجبات، للبنات المفعّلات فقط.'));qList(c,DATA.missed);w.appendChild(c);}
