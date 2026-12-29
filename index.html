@@ -3400,6 +3400,7 @@ body.bank-open .cl-bar{display:none}
 .cl-chip b{background:#C0405E;color:#fff;border-radius:999px;min-width:18px;height:18px;display:inline-grid;place-items:center;font-size:.72rem;padding:0 5px}
 .cl-sync{width:8px;height:8px;border-radius:50%;background:#2F8F63}
 .cl-sync.off{background:#C9A24B}
+.hw-ov p,.hw-ov .ex-pep,.hw-ov .g-rule,.hw-ov .g-q,.hw-ov .g-opt,.hw-ov li{direction:rtl}
 .hw-ov{position:fixed;inset:0;z-index:400;overflow:auto;padding:16px 14px 40px;background:linear-gradient(180deg,#D3EAF9 0,#E9E6FA 42%,#E2F4E9 100%)}
 .hw-ov[hidden]{display:none}
 .hw-wrap{max-width:560px;margin:0 auto;display:grid;gap:14px;color:#3A3866}
@@ -3476,7 +3477,7 @@ html.fs1{font-size:112%}html.fs2{font-size:125%}
   /* ===== شريط علوي: الواجبات + حجم الخط + الحساب ===== */
   var bar=E('div','cl-bar');
   var hwB=E('button','cl-chip');hwB.type='button';hwB.innerHTML='📚 واجباتي';
-  var exB=E('button','cl-chip');exB.type='button';exB.hidden=true;exB.innerHTML='📝 الاختبار';
+  var WANTEX=/[?&]exam\b/.test(location.search);var exB=E('button','cl-chip');exB.type='button';exB.hidden=true;exB.innerHTML='📝 الاختبار';
   var fsB=E('button','cl-chip fs-btn','أ+');fsB.type='button';fsB.setAttribute('aria-label','تكبير الخط');
   var meB=E('button','cl-chip');meB.type='button';
   var gmB=E('a','cl-chip');gmB.href='games/';gmB.innerHTML='🚂 الألعاب';gmB.style.textDecoration='none';var pdB=E('a','cl-chip');pdB.href='qitar-almadda.pdf';pdB.setAttribute('download','قطار التحفة - المادة العلمية.pdf');pdB.innerHTML='📄 المادة';pdB.style.textDecoration='none';bar.appendChild(gmB);bar.appendChild(pdB);bar.appendChild(exB);bar.appendChild(hwB);bar.appendChild(fsB);bar.appendChild(meB);document.body.appendChild(bar);
@@ -3555,7 +3556,7 @@ html.fs1{font-size:112%}html.fs2{font-size:125%}
   function pending(){return ((state&&state.assignments)||[]).filter(function(a){return a.score==null&&a.kind!=='exam';});}
   function theExam(){return ((state&&state.assignments)||[]).filter(function(a){return a.kind==='exam';})[0]||null;}
   function updHw(){var n=pending().length;hwB.innerHTML='📚 واجباتي'+(n?' <b>'+ar(n)+'</b>':'');
-    var ex=theExam();exB.hidden=!ex;if(ex)exB.innerHTML='📝 الاختبار'+(ex.score!=null?' ✓':ex.state==='open'?' <b>!</b>':'');}
+    var ex=theExam();exB.hidden=!ex;if(ex)exB.innerHTML='📝 الاختبار'+(ex.score!=null?' ✓':ex.state==='open'?' <b>!</b>':'');if(WANTEX&&ex&&hwOv.hidden){WANTEX=false;exB.click();}}
   exB.addEventListener('click',function(){var ex=theExam();if(!ex)return;hwOv.hidden=false;document.body.style.overflow='hidden';runExam(ex);sync();});
   function closeHw(){hwOv.hidden=true;document.body.style.overflow='';}
   hwB.addEventListener('click',function(){hwOv.hidden=false;document.body.style.overflow='hidden';listHw();sync();});
